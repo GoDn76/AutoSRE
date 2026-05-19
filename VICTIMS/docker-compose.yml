@@ -1,0 +1,71 @@
+version: '3.8'
+
+networks:
+  victim-net:
+    driver: bridge
+
+services:
+  victim-python:
+    build: ./victim-python
+    container_name: victim-python
+    ports:
+      - "8001:8001"
+    networks:
+      - victim-net
+    restart: unless-stopped
+    environment:
+      - AUTO_CRASH=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  victim-node:
+    build: ./victim-node
+    container_name: victim-node
+    ports:
+      - "8002:8002"
+    networks:
+      - victim-net
+    restart: unless-stopped
+    environment:
+      - AUTO_CRASH=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  victim-memory-leak:
+    build: ./victim-memory-leak
+    container_name: victim-memory-leak
+    ports:
+      - "8003:8003"
+    networks:
+      - victim-net
+    restart: unless-stopped
+    environment:
+      - AUTO_CRASH=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  victim-config-drift:
+    build: ./victim-config-drift
+    container_name: victim-config-drift
+    ports:
+      - "8004:8004"
+    networks:
+      - victim-net
+    restart: unless-stopped
+    environment:
+      - AUTO_CRASH=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
