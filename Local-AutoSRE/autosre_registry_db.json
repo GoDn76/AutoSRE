@@ -1,0 +1,44 @@
+{
+  "registeredServices" : {
+    "victim-node" : {
+      "serviceName" : "victim-node",
+      "language" : "javascript",
+      "containerName" : "victim-node",
+      "healthUrl" : "http://localhost:8002/health",
+      "logFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-node.log",
+      "repoPath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-node\\server.js",
+      "dockerFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-node\\Dockerfile",
+      "dockerComposePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\docker-compose.yml"
+    },
+    "victim-python" : {
+      "serviceName" : "victim-python",
+      "language" : "python",
+      "containerName" : "victim-python",
+      "healthUrl" : "http://localhost:8001/health",
+      "logFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-python.log",
+      "repoPath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-python\\broken_module.py",
+      "dockerFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-python\\Dockerfile",
+      "dockerComposePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\docker-compose.yml"
+    },
+    "victim-config-drift" : {
+      "serviceName" : "victim-config-drift",
+      "language" : "python",
+      "containerName" : "victim-config-drift",
+      "healthUrl" : "http://localhost:8004/health",
+      "logFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-config-drift.log",
+      "repoPath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-config-drift\\app.py",
+      "dockerFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-config-drift\\Dockerfile",
+      "dockerComposePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\docker-compose.yml"
+    },
+    "victim-memory-leak" : {
+      "serviceName" : "victim-memory-leak",
+      "language" : "python",
+      "containerName" : "victim-memory-leak",
+      "healthUrl" : "http://localhost:8003/health",
+      "logFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-memory-leak.log",
+      "repoPath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-memory-leak\\leak.py",
+      "dockerFilePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\victim-memory-leak\\Dockerfile",
+      "dockerComposePath" : "C:\\Users\\Gaurav Urmaliya\\Documents\\AutoSRE\\VICTIMS\\docker-compose.yml"
+    }
+  }
+}

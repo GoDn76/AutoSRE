@@ -1,0 +1,37 @@
+[ {
+  "serviceName" : "victim-node",
+  "baseUrl" : "http://localhost:8002",
+  "healthUrl" : "http://localhost:8002/health",
+  "metricsUrl" : "http://localhost:8002/metrics",
+  "logFilePath" : "./VICTIMS/victim-node/app.log",
+  "dockerComposePath" : "./VICTIMS/docker-compose.yml",
+  "status" : "RUNNING",
+  "registeredAt" : "2026-05-19T13:21:38.278126500Z"
+}, {
+  "serviceName" : "victim-python",
+  "baseUrl" : "http://localhost:8001",
+  "healthUrl" : "http://localhost:8001/health",
+  "metricsUrl" : "http://localhost:8001/metrics",
+  "logFilePath" : "../VICTIMS/victim-python/main.py",
+  "dockerComposePath" : "../VICTIMS/docker-compose.yml",
+  "status" : "RUNNING",
+  "registeredAt" : "2026-05-18T21:17:59.023338500Z"
+}, {
+  "serviceName" : "victim-config-drift",
+  "baseUrl" : "http://localhost:8004",
+  "healthUrl" : "http://localhost:8004/health",
+  "metricsUrl" : "http://localhost:8004/metrics",
+  "logFilePath" : "../VICTIMS/victim-config-drift/app.py",
+  "dockerComposePath" : "../VICTIMS/docker-compose.yml",
+  "status" : "RUNNING",
+  "registeredAt" : "2026-05-18T21:17:59.345237900Z"
+}, {
+  "serviceName" : "victim-memory-leak",
+  "baseUrl" : "http://localhost:8003",
+  "healthUrl" : "http://localhost:8003/health",
+  "metricsUrl" : "http://localhost:8003/metrics",
+  "logFilePath" : "../VICTIMS/victim-memory-leak/leak.py",
+  "dockerComposePath" : "../VICTIMS/docker-compose.yml",
+  "status" : "RUNNING",
+  "registeredAt" : "2026-05-18T21:17:59.319484400Z"
+} ]
