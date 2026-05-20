@@ -10,6 +10,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +31,11 @@ public class ControlPlaneController {
     private final HealingExecutor healingExecutor;
     private final GhostTrafficVerifier ghostTrafficVerifier;
     private final IncidentStore incidentStore;
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(1))
+            .build();
 
     // In-memory heal status tracker for polling
     private final Map<String, Map<String, Object>> healStatusMap = new ConcurrentHashMap<>();
@@ -140,33 +150,83 @@ public class ControlPlaneController {
         ));
     }
 
+    @DeleteMapping("/services/{serviceId}")
+    public ResponseEntity<?> deregisterService(@PathVariable String serviceId) {
+        if (!serviceRegistry.getAllServices().containsKey(serviceId)) {
+            return ResponseEntity.notFound().build();
+        }
+        serviceRegistry.deregisterService(serviceId);
+        return ResponseEntity.ok(Map.of(
+            "status", "DEREGISTERED",
+            "serviceId", serviceId
+        ));
+    }
+
     @GetMapping("/services/precheck")
     public ResponseEntity<?> precheckMetricsUrl(@RequestParam String metricsUrl) {
         boolean up = prometheusClient.isMetricsEndpointUp(metricsUrl);
         return ResponseEntity.ok(Map.of("status", up ? "UP" : "DOWN"));
     }
 
+    private String checkServiceHealth(String healthUrl) {
+        if (healthUrl == null || healthUrl.isBlank()) {
+            return "OFFLINE";
+        }
+        try {
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(healthUrl))
+                    .GET()
+                    .timeout(Duration.ofSeconds(1))
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                String body = resp.body();
+                if (body != null) {
+                    String lower = body.toLowerCase();
+                    if (lower.contains("\"status\"") && (lower.contains("\"up\"") || lower.contains("up"))) {
+                        return "RUNNING";
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Ignore / offline
+        }
+        return "OFFLINE";
+    }
+
     // 2. SERVICE LIST — real metrics from Prometheus
     @GetMapping("/services")
     public ResponseEntity<List<ServiceListResponse>> getAllServices() {
         List<ServiceListResponse> response = new ArrayList<>();
+        List<java.util.concurrent.CompletableFuture<ServiceListResponse>> futures = new ArrayList<>();
 
         for (Map.Entry<String, ServiceRegistry.PersistedService> entry : serviceRegistry.getAllServices().entrySet()) {
             ServiceRegistry.PersistedService svc = entry.getValue();
 
-            double cpu = prometheusClient.getCpuUsage(svc.getMetricsUrl());
-            double mem = prometheusClient.getMemoryUsageMb(svc.getMetricsUrl());
+            futures.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                double cpu = prometheusClient.getCpuUsage(svc.getMetricsUrl());
+                double mem = prometheusClient.getMemoryUsageMb(svc.getMetricsUrl());
+                String status = checkServiceHealth(svc.getHealthUrl());
 
-            response.add(new ServiceListResponse(
-                svc.getServiceName(),
-                svc.getStatus(),
-                cpu,
-                mem,
-                1,
-                "N/A",
-                svc.getHealthUrl(),
-                svc.getMetricsUrl()
-            ));
+                return new ServiceListResponse(
+                    svc.getServiceName(),
+                    status,
+                    cpu,
+                    mem,
+                    1,
+                    "N/A",
+                    svc.getHealthUrl(),
+                    svc.getMetricsUrl()
+                );
+            }));
+        }
+
+        for (java.util.concurrent.CompletableFuture<ServiceListResponse> f : futures) {
+            try {
+                response.add(f.get(2, java.util.concurrent.TimeUnit.SECONDS));
+            } catch (Exception e) {
+                System.err.println("[CONTROL PLANE] Error fetching service state: " + e.getMessage());
+            }
         }
         return ResponseEntity.ok(response);
     }
@@ -179,10 +239,11 @@ public class ControlPlaneController {
 
         double cpu = prometheusClient.getCpuUsage(svc.getMetricsUrl());
         double mem = prometheusClient.getMemoryUsageMb(svc.getMetricsUrl());
+        String status = checkServiceHealth(svc.getHealthUrl());
 
         return ResponseEntity.ok(new ServiceListResponse(
             svc.getServiceName(),
-            svc.getStatus(),
+            status,
             cpu,
             mem,
             1,

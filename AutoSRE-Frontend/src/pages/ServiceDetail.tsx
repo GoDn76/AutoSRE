@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Cpu, MemoryStick, Activity, AlertTriangle, ShieldCheck, Play, ArrowUpRight } from 'lucide-react';
-import { getService, getServiceMetrics, getIncidents, triggerManualHeal } from '../api/controlApi';
+import { ArrowLeft, ExternalLink, Cpu, MemoryStick, Activity, AlertTriangle, ShieldCheck, Play, ArrowUpRight, Trash2 } from 'lucide-react';
+import { getService, getServiceMetrics, getIncidents, triggerManualHeal, deregisterService } from '../api/controlApi';
 import type { ServiceListResponse, DataPoint, IncidentResponse } from '../types/api';
 import LineChart from '../components/charts/LineChart';
 import GlassCard from '../components/glass/GlassCard';
@@ -21,6 +21,8 @@ export default function ServiceDetail() {
   const [loading, setLoading] = useState(true);
   const [incidents, setIncidents] = useState<IncidentResponse[]>([]);
   const [healing, setHealing] = useState(false);
+  const [deregistering, setDeregistering] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Time-series history buffers (limited to 80 data points)
   const [history, setHistory] = useState<MetricsHistory>({
@@ -136,6 +138,20 @@ export default function ServiceDetail() {
       alert(`Healing failed: ${err.message || err}`);
     } finally {
       setHealing(false);
+    }
+  };
+
+  const handleDeregister = async () => {
+    if (!serviceId) return;
+    setDeregistering(true);
+    try {
+      await deregisterService(serviceId);
+      alert(`Service ${serviceId} has been successfully deregistered.`);
+      navigate('/services');
+    } catch (err: any) {
+      alert(`Failed to deregister service: ${err.message || err}`);
+    } finally {
+      setDeregistering(false);
     }
   };
 
@@ -278,21 +294,62 @@ export default function ServiceDetail() {
           </div>
         </div>
 
-        {/* Action button */}
-        <button
-          onClick={handleManualHeal}
-          disabled={healing}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
-          style={{
-            background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
-            color: '#0a0f0a',
-            cursor: 'pointer',
-            boxShadow: '0 0 10px var(--glow-banana)',
-          }}
-        >
-          <Play size={12} />
-          {healing ? 'Triggering Healing...' : 'Trigger Manual Heal'}
-        </button>
+        {/* Action buttons */}
+        <div className="flex items-center gap-3">
+          {confirmDelete ? (
+            <div className="flex items-center gap-3 animate-pulse bg-red-950/20 border border-red-500/20 p-1.5 px-3.5 rounded-xl">
+              <span className="text-xs font-bold text-red-400">Confirm service deletion?</span>
+              <button
+                onClick={handleDeregister}
+                disabled={deregistering}
+                className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition-all"
+                style={{ cursor: 'pointer' }}
+              >
+                {deregistering ? 'Deleting...' : 'Delete'}
+              </button>
+              <button
+                onClick={() => setConfirmDelete(false)}
+                className="px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 font-bold text-xs uppercase tracking-wider transition-all"
+                style={{ cursor: 'pointer' }}
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                onClick={handleManualHeal}
+                disabled={healing || deregistering}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                style={{
+                  background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                  color: '#0a0f0a',
+                  cursor: 'pointer',
+                  boxShadow: '0 0 10px var(--glow-banana)',
+                }}
+              >
+                <Play size={12} />
+                {healing ? 'Triggering Healing...' : 'Trigger Manual Heal'}
+              </button>
+
+              <button
+                onClick={() => setConfirmDelete(true)}
+                disabled={healing || deregistering}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                style={{
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  color: '#ef4444',
+                  cursor: 'pointer',
+                  boxShadow: '0 0 10px rgba(239, 68, 68, 0.05)',
+                }}
+              >
+                <Trash2 size={12} />
+                Deregister
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* KPI Overviews */}

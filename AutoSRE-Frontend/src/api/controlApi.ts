@@ -27,6 +27,9 @@ export const getService = (serviceId: string) =>
 export const registerService = (dto: ServiceRegistrationRequest) =>
   controlApi.post<{ status: string; serviceId: string }>('/services/register', dto).then(r => r.data);
 
+export const deregisterService = (serviceId: string) =>
+  controlApi.delete<{ status: string; serviceId: string }>(`/services/${serviceId}`).then(r => r.data);
+
 // ─── Incidents ────────────────────────────────────────────────────────────────
 
 export const getIncidents = (params?: { serviceId?: string; status?: string }) =>

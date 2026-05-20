@@ -80,9 +80,9 @@ public class CrashWatcher {
                         }
                     }
                 }
-                process.waitFor();
+                int exitCode = process.waitFor();
 
-                if (crashDetected) {
+                if (exitCode == 0 && crashDetected) {
                     System.out.println("Crash detected in " + serviceId + " logs!");
 
                     // Read source file if available (optional — for code patch payloads)

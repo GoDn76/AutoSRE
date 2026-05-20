@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw, Play, ArrowUpRight, HelpCircle } from 'lucide-react';
-import { getServices, triggerManualHeal } from '../api/controlApi';
+import { RefreshCw, Play, ArrowUpRight, HelpCircle, Trash2 } from 'lucide-react';
+import { getServices, triggerManualHeal, deregisterService } from '../api/controlApi';
 import type { ServiceListResponse } from '../types/api';
 import GlassCard from '../components/glass/GlassCard';
 
@@ -10,6 +10,7 @@ export default function Services() {
   const [services, setServices] = useState<ServiceListResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [healingService, setHealingService] = useState<string | null>(null);
+  const [confirmDeleteService, setConfirmDeleteService] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -40,6 +41,18 @@ export default function Services() {
       alert(`Healing trigger failed: ${err.message || err}`);
     } finally {
       setHealingService(null);
+    }
+  }, [refresh]);
+
+  const handleDeregister = useCallback(async (serviceName: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await deregisterService(serviceName);
+      alert(`Service ${serviceName} deregistered successfully.`);
+      setConfirmDeleteService(null);
+      refresh();
+    } catch (err: any) {
+      alert(`Failed to deregister service: ${err.message || err}`);
     }
   }, [refresh]);
 
@@ -161,21 +174,57 @@ export default function Services() {
                     </div>
 
                     {/* Column 7: Action */}
-                    <div className="text-right">
-                      <button
-                        onClick={(e) => handleManualHeal(svc.serviceName, e)}
-                        disabled={healingService === svc.serviceName}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all disabled:opacity-50"
-                        style={{
-                          background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
-                          color: '#0a0f0a',
-                          cursor: 'pointer',
-                          boxShadow: '0 0 10px var(--glow-banana)',
-                        }}
-                      >
-                        <Play size={10} />
-                        {healingService === svc.serviceName ? 'Healing...' : 'Manual Heal'}
-                      </button>
+                    <div className="text-right flex items-center justify-end gap-2">
+                      {confirmDeleteService === svc.serviceName ? (
+                        <div className="flex items-center gap-1.5 animate-pulse">
+                          <button
+                            onClick={(e) => handleDeregister(svc.serviceName, e)}
+                            className="px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-[10px] uppercase tracking-wider transition-all"
+                            style={{ cursor: 'pointer' }}
+                          >
+                            Del?
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteService(null);
+                            }}
+                            className="px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 font-bold text-[10px] uppercase tracking-wider transition-all"
+                            style={{ cursor: 'pointer' }}
+                          >
+                            No
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            onClick={(e) => handleManualHeal(svc.serviceName, e)}
+                            disabled={healingService === svc.serviceName}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all disabled:opacity-50"
+                            style={{
+                              background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                              color: '#0a0f0a',
+                              cursor: 'pointer',
+                              boxShadow: '0 0 10px var(--glow-banana)',
+                            }}
+                          >
+                            <Play size={10} />
+                            {healingService === svc.serviceName ? 'Healing...' : 'Manual Heal'}
+                          </button>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteService(svc.serviceName);
+                            }}
+                            className="inline-flex items-center justify-center p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors border border-transparent hover:border-red-500/20"
+                            style={{ cursor: 'pointer' }}
+                            title="Deregister Service"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
