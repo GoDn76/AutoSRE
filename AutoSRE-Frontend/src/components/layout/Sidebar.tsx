@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard, Server, AlertTriangle, Brain,
-  Database, Settings, Plus, Zap, Activity, ChevronLeft, ChevronRight
+  Database, Settings, Plus, Zap, Activity
 } from 'lucide-react';
 import { useSystemStore } from '../../store/systemStore';
 
@@ -56,20 +56,6 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         )}
       </div>
 
-      {/* Collapse Toggle */}
-      <button
-        onClick={onToggle}
-        className="absolute top-7 -right-3 w-6 h-6 rounded-full border flex items-center justify-center transition-all hover:scale-110"
-        style={{
-          cursor: 'pointer',
-          zIndex: 50,
-          background: 'var(--surface-elevated)',
-          borderColor: 'rgba(180, 255, 50, 0.1)',
-          color: 'var(--text-secondary)',
-        }}
-      >
-        {isCollapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
-      </button>
 
       {/* AI Status Pill */}
       <div

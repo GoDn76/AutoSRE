@@ -98,141 +98,164 @@ export default function Landing() {
   } as const;
 
   return (
-    <div className="space-y-20 relative pb-16 overflow-hidden">
-      {/* Background Grid & Blur Highlights */}
-      <div className="absolute inset-0 scanline-grid opacity-30 pointer-events-none -z-20" />
-      <div className="absolute top-[20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--accent-banana)]/3 blur-[150px] pointer-events-none -z-20" />
-      <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--accent-cyan)]/3 blur-[150px] pointer-events-none -z-20" />
-
-      {/* Hero Section */}
-      <motion.div 
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-8"
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
+    <div className="relative pb-16 overflow-hidden min-h-screen">
+      {/* Full-Screen Page Background Video */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="fixed inset-0 w-full h-full object-cover pointer-events-none z-0 opacity-80"
       >
-        {/* Left Call to Action Panel */}
-        <motion.div className="lg:col-span-6 space-y-6" variants={itemVariants}>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-[var(--accent-banana)]/8 border border-[var(--accent-banana)]/20"
-               style={{ boxShadow: '0 0 15px var(--glow-banana)' }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-banana)] animate-ping" />
-            Autonomous Remediation v2.0
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
-            Self-Healing Systems <br />
-            <span className="bg-gradient-to-r from-[var(--accent-banana)] to-[var(--accent-cyan)] bg-clip-text text-transparent">
-              Engineered for SREs
-            </span>
-          </h1>
-          <p className="text-sm md:text-base text-[var(--text-secondary)] leading-relaxed max-w-lg">
-            Stop manually parsing logs and writing one-off recovery scripts. OpsMind continuously scrapes system telemetry, query-matches failure logs using AI vector memory search, and deploys automatic hotpatches and container actions.
-          </p>
+        <source src="/assets/hero-bg01.mp4" type="video/mp4" />
+      </video>
 
-          <div className="flex flex-wrap gap-4 pt-2">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95"
-              style={{
-                background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
-                color: '#0a0f0a',
-                cursor: 'pointer',
-                boxShadow: '0 0 20px var(--glow-banana)',
-              }}
-            >
-              Launch Dashboard <ChevronRight size={16} />
-            </button>
-            <button
-              onClick={() => navigate('/register')}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:bg-white/10 active:scale-95"
-              style={{
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-primary)',
-                cursor: 'pointer',
-              }}
-            >
-              Protect New Service
-            </button>
-          </div>
-        </motion.div>
+      {/* Full-Screen Cyber-Carbon & Dark Gradient Overlays to preserve readability */}
+      <div className="fixed inset-0 z-10 bg-gradient-to-b from-[#050607]/60 via-[#050608]/70 to-[#07080c]/80 pointer-events-none" />
+      <div className="fixed inset-0 z-10 bg-[radial-gradient(circle_at_75%_35%,rgba(180,255,50,0.02),transparent_60%)] pointer-events-none" />
 
-        {/* Right Console Simulator Column */}
-        <motion.div className="lg:col-span-6 flex flex-col items-center" variants={itemVariants}>
-          <div className="w-full max-w-lg glass-card overflow-hidden flex flex-col border border-[var(--border-color)]"
-               style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.4), 0 0 30px var(--glow-banana)' }}>
-            
-            {/* Terminal Header */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-color)] bg-black/40">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                <span className="text-[10px] font-mono text-[var(--text-muted)] ml-2 uppercase font-semibold">OPSMIND COGNITIVE WORKSPACE</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-[10px] text-green-500 font-mono font-bold">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" /> LIVE SIM
-              </div>
+      {/* Background Grid & Blur Highlights */}
+      <div className="fixed inset-0 scanline-grid opacity-30 pointer-events-none z-10" />
+      <div className="fixed top-[20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--accent-banana)]/3 blur-[150px] pointer-events-none z-10" />
+      <div className="fixed bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--accent-cyan)]/3 blur-[150px] pointer-events-none z-10" />
+
+      {/* Relative content wrapper to sit on top of the z-10 overlays */}
+      <div className="relative z-20 space-y-20">
+        {/* Hero Section Container (Glassmorphic) */}
+        <section className="relative overflow-hidden rounded-3xl border border-white/5 bg-transparent p-8 md:p-12 flex items-center min-h-[640px]">
+          {/* Subtle inner radial glow */}
+          <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_75%_35%,rgba(180,255,50,0.02),transparent_60%)]" />
+
+          {/* Hero Section Content (Z-10 to stack above inner highlights) */}
+          <motion.div 
+            className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full"
+            initial="hidden"
+            animate="visible"
+            variants={containerVariants}
+          >
+          {/* Left Call to Action Panel */}
+          <motion.div className="lg:col-span-6 space-y-6" variants={itemVariants}>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-[var(--accent-banana)]/8 border border-[var(--accent-banana)]/20"
+                 style={{ boxShadow: '0 0 15px var(--glow-banana)' }}>
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-banana)] animate-ping" />
+              Autonomous Remediation v2.0
             </div>
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+              Self-Healing Systems <br />
+              <span className="bg-gradient-to-r from-[var(--accent-banana)] to-[var(--accent-cyan)] bg-clip-text text-transparent">
+                Engineered for SREs
+              </span>
+            </h1>
+            <p className="text-sm md:text-base text-[var(--text-secondary)] leading-relaxed max-w-lg">
+              Stop manually parsing logs and writing one-off recovery scripts. OpsMind continuously scrapes system telemetry, query-matches failure logs using AI vector memory search, and deploys automatic hotpatches and container actions.
+            </p>
 
-            {/* Scenario Picker Tab Row */}
-            <div className="flex border-b border-[var(--border-color)] bg-black/25">
-              {(['leak', 'exception', 'drift'] as const).map((scen) => (
-                <button
-                  key={scen}
-                  onClick={() => setActiveScenario(scen)}
-                  className="flex-1 py-2 text-[10px] font-bold tracking-wider font-mono uppercase transition-colors"
-                  style={{
-                    background: activeScenario === scen ? 'rgba(180, 255, 50, 0.04)' : 'transparent',
-                    color: activeScenario === scen ? 'var(--accent-banana)' : 'var(--text-secondary)',
-                    borderBottom: activeScenario === scen ? '2px solid var(--accent-banana)' : 'none',
-                    cursor: 'pointer'
-                  }}
-                >
-                  {scen === 'leak' && 'Memory Leak'}
-                  {scen === 'exception' && 'Code Exception'}
-                  {scen === 'drift' && 'Replica Drift'}
-                </button>
-              ))}
+            <div className="flex flex-wrap gap-4 pt-2">
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95"
+                style={{
+                  background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                  color: '#0a0f0a',
+                  cursor: 'pointer',
+                  boxShadow: '0 0 20px var(--glow-banana)',
+                }}
+              >
+                Launch Dashboard <ChevronRight size={16} />
+              </button>
+              <button
+                onClick={() => navigate('/register')}
+                className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:bg-white/10 active:scale-95"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.03)',
+                  border: '1px solid var(--border-color)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                }}
+              >
+                Protect New Service
+              </button>
             </div>
+          </motion.div>
 
-            {/* Terminal Screen Console */}
-            <div className="p-5 font-mono text-[11px] h-60 bg-black/75 overflow-y-auto scrollbar-custom space-y-2 flex flex-col justify-start">
-              <AnimatePresence>
-                {terminalLogs.map((log, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3 }}
+          {/* Right Console Simulator Column */}
+          <motion.div className="lg:col-span-6 flex flex-col items-center" variants={itemVariants}>
+            <div className="w-full max-w-lg glass-card overflow-hidden flex flex-col border border-[var(--border-color)]"
+                 style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.4), 0 0 30px var(--glow-banana)' }}>
+              
+              {/* Terminal Header */}
+              <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-color)] bg-black/40">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-green-500/80" />
+                  <span className="text-[10px] font-mono text-[var(--text-muted)] ml-2 uppercase font-semibold">OPSMIND COGNITIVE WORKSPACE</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[10px] text-green-500 font-mono font-bold">
+                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" /> LIVE SIM
+                </div>
+              </div>
+
+              {/* Scenario Picker Tab Row */}
+              <div className="flex border-b border-[var(--border-color)] bg-black/25">
+                {(['leak', 'exception', 'drift'] as const).map((scen) => (
+                  <button
+                    key={scen}
+                    onClick={() => setActiveScenario(scen)}
+                    className="flex-1 py-2 text-[10px] font-bold tracking-wider font-mono uppercase transition-colors"
                     style={{
-                      color: log.color,
-                      fontWeight: log.bold ? 'bold' : 'normal',
-                      fontStyle: log.fontStyle ?? 'normal',
-                      textShadow: log.bold ? '0 0 8px rgba(16, 185, 129, 0.3)' : 'none'
+                      background: activeScenario === scen ? 'rgba(180, 255, 50, 0.04)' : 'transparent',
+                      color: activeScenario === scen ? 'var(--accent-banana)' : 'var(--text-secondary)',
+                      borderBottom: activeScenario === scen ? '2px solid var(--accent-banana)' : 'none',
+                      cursor: 'pointer'
                     }}
                   >
-                    {log.text}
-                  </motion.div>
+                    {scen === 'leak' && 'Memory Leak'}
+                    {scen === 'exception' && 'Code Exception'}
+                    {scen === 'drift' && 'Replica Drift'}
+                  </button>
                 ))}
-              </AnimatePresence>
-              
-              {/* Pulsing blinking caret indicator */}
-              {logIndex < terminalScenarios[activeScenario].length ? (
-                <div className="flex items-center gap-1 mt-1 text-[var(--text-muted)]">
-                  <span>Thinking...</span>
-                  <span className="w-1.5 h-3.5 bg-[var(--text-muted)] animate-pulse" />
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 mt-2.5 px-3 py-2 rounded-lg bg-green-500/5 border border-green-500/10 text-green-400 font-bold justify-center text-[10px]">
-                  <CheckCircle size={12} /> REMEDIATION LOG VERIFIED BY AI ORCHESTRATOR
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
+              </div>
 
-      {/* Stitch & Flow Pipeline Diagram */}
+              {/* Terminal Screen Console */}
+              <div className="p-5 font-mono text-[11px] h-60 bg-black/75 overflow-y-auto scrollbar-custom space-y-2 flex flex-col justify-start">
+                <AnimatePresence>
+                  {terminalLogs.map((log, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                      style={{
+                        color: log.color,
+                        fontWeight: log.bold ? 'bold' : 'normal',
+                        fontStyle: log.fontStyle ?? 'normal',
+                        textShadow: log.bold ? '0 0 8px rgba(16, 185, 129, 0.3)' : 'none'
+                      }}
+                    >
+                      {log.text}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+                
+                {/* Pulsing blinking caret indicator */}
+                {logIndex < terminalScenarios[activeScenario].length ? (
+                  <div className="flex items-center gap-1 mt-1 text-[var(--text-muted)]">
+                    <span>Thinking...</span>
+                    <span className="w-1.5 h-3.5 bg-[var(--text-muted)] animate-pulse" />
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 mt-2.5 px-3 py-2 rounded-lg bg-green-500/5 border border-green-500/10 text-green-400 font-bold justify-center text-[10px]">
+                    <CheckCircle size={12} /> REMEDIATION LOG VERIFIED BY AI ORCHESTRATOR
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* Autonomous Self-Healing Pipeline Loop */}
       <motion.div 
         className="space-y-6 pt-6"
         initial="hidden"
@@ -241,7 +264,7 @@ export default function Landing() {
         variants={containerVariants}
       >
         <motion.div className="text-center max-w-xl mx-auto space-y-2" variants={itemVariants}>
-          <h2 className="text-2xl font-bold text-[var(--text-primary)]">The Stitch & Flow Healing Loop</h2>
+          <h2 className="text-2xl font-bold text-[var(--text-primary)]">The Autonomous Self-Healing Loop</h2>
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
             Continuous system telemetry analysis connecting logs, metrics, vector search databases, and automated playbook outputs.
           </p>
@@ -407,6 +430,7 @@ export default function Landing() {
           </motion.div>
         </div>
       </motion.div>
+      </div> {/* closing for relative z-20 content wrapper */}
     </div>
   );
 }

@@ -1,13 +1,15 @@
-import { Sun, Moon, RefreshCw } from 'lucide-react';
+import { Sun, Moon, RefreshCw, Menu } from 'lucide-react';
 import { useSystemStore } from '../../store/systemStore';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface NavbarProps {
   onRefresh: () => void;
   isRefreshing?: boolean;
+  isCollapsed: boolean;
+  onToggleSidebar: () => void;
 }
 
-export default function Navbar({ onRefresh, isRefreshing }: NavbarProps) {
+export default function Navbar({ onRefresh, isRefreshing, isCollapsed, onToggleSidebar }: NavbarProps) {
   const { isAiBrainOnline, lastRefresh, systemMetrics } = useSystemStore();
   const { theme, toggleTheme } = useTheme();
 
@@ -20,15 +22,29 @@ export default function Navbar({ onRefresh, isRefreshing }: NavbarProps) {
         height: 56,
         position: 'fixed',
         top: 0,
-        left: 230,
+        left: isCollapsed ? 68 : 230,
         right: 0,
         zIndex: 30,
-        transition: 'background 0.3s ease, border-color 0.3s ease',
+        transition: 'left 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease, border-color 0.3s ease',
       }}
       className="flex items-center justify-between px-6 shadow-sm"
     >
-      {/* Left: Mode Badge */}
-      <div className="flex items-center gap-4">
+      {/* Left: Toggle Sidebar & Mode Badge */}
+      <div className="flex items-center gap-3">
+        <button
+          onClick={onToggleSidebar}
+          className="p-2 rounded-lg transition-all hover:scale-105 active:scale-95"
+          style={{
+            background: 'rgba(180, 255, 50, 0.04)',
+            border: '1px solid var(--border-color)',
+            color: 'var(--text-secondary)',
+            cursor: 'pointer',
+          }}
+          title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+        >
+          <Menu size={16} />
+        </button>
+
         <div
           className="px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase"
           style={{

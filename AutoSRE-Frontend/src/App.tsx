@@ -56,7 +56,7 @@ export default function App() {
             transition: 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
-          <Navbar onRefresh={globalRefresh} isRefreshing={refreshing} />
+          <Navbar onRefresh={globalRefresh} isRefreshing={refreshing} isCollapsed={isCollapsed} onToggleSidebar={() => setIsCollapsed(!isCollapsed)} />
           <main
             className="scrollbar-custom scanline-grid"
             style={{ marginTop: 56, padding: '32px 32px 48px', flex: 1, overflowY: 'auto' }}
