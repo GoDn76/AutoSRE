@@ -116,9 +116,9 @@ export default function RegisterService() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left column: telemetry description & presets */}
         <div className="lg:col-span-5 space-y-6">
-          <GlassCard className="p-5 space-y-4" style={{ borderLeft: '3px solid var(--accent-purple)' }}>
+          <GlassCard className="p-5 space-y-4" style={{ borderLeft: '3px solid var(--accent-banana)' }}>
             <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-              <Cpu size={14} className="text-[var(--accent-purple)]" />
+              <Cpu size={14} style={{ color: 'var(--accent-banana)' }} />
               Service Telemetry Profile
             </h2>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -137,7 +137,7 @@ export default function RegisterService() {
           {/* Quick Presets */}
           <GlassCard className="p-5">
             <div className="flex items-center gap-1.5 mb-4">
-              <Sparkles size={14} className="text-[var(--accent-purple)]" />
+              <Sparkles size={14} style={{ color: 'var(--accent-banana)' }} />
               <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">Quick Presets</p>
             </div>
             <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
@@ -168,7 +168,7 @@ export default function RegisterService() {
                     cursor: 'pointer',
                   }}
                 >
-                  <span className="text-[var(--accent-purple)] font-bold">●</span> {name}
+                  <span style={{ color: 'var(--accent-banana)' }} className="font-bold">●</span> {name}
                   <span className="block mt-0.5 text-[9px] text-[var(--text-muted)] font-mono">localhost:{port}</span>
                 </button>
               ))}
@@ -201,7 +201,7 @@ export default function RegisterService() {
                       border: '1px solid var(--border-color)',
                       color: 'var(--text-primary)',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = 'var(--accent-purple)')}
+                    onFocus={(e) => (e.target.style.borderColor = 'var(--accent-cyan)')}
                     onBlur={(e) => (e.target.style.borderColor = 'var(--border-color)')}
                   />
                 </div>
@@ -231,8 +231,13 @@ export default function RegisterService() {
                   type="button"
                   onClick={handlePrecheck}
                   disabled={prechecking || !form.metricsUrl.trim()}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white transition-all bg-[var(--accent-cyan)] hover:brightness-110 disabled:opacity-50"
-                  style={{ cursor: 'pointer' }}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-secondary)',
+                    cursor: 'pointer',
+                  }}
                 >
                   {prechecking ? <Loader2 size={13} className="animate-spin" /> : 'Run Pre-Check'}
                 </button>
@@ -242,12 +247,13 @@ export default function RegisterService() {
               <button
                 type="submit"
                 disabled={loading || precheckStatus !== 'UP'}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold transition-all text-white disabled:opacity-40"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold transition-all disabled:opacity-40"
                 style={{
-                  background: loading ? 'rgba(124,58,237,0.3)' : 'linear-gradient(135deg, var(--accent-purple), #a855f7)',
+                  background: loading ? 'rgba(180,255,50,0.1)' : 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                  color: loading ? 'var(--text-muted)' : '#0a0f0a',
                   border: 'none',
                   cursor: loading || precheckStatus !== 'UP' ? 'not-allowed' : 'pointer',
-                  boxShadow: loading || precheckStatus !== 'UP' ? 'none' : '0 0 16px var(--glow-color)',
+                  boxShadow: loading || precheckStatus !== 'UP' ? 'none' : '0 0 16px var(--glow-banana)',
                 }}
               >
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}

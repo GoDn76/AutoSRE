@@ -47,13 +47,13 @@ export default function IncidentDetail() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => navigate('/incidents')}
-          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:text-[var(--accent-purple)]"
+          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:text-[var(--accent-banana)]"
           style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           <ArrowLeft size={16} /> Back
         </button>
         <div>
-          <h1 className="text-2xl font-bold font-mono text-[var(--accent-purple)]">
+          <h1 className="text-2xl font-bold font-mono text-[var(--accent-cyan)]">
             INC-{detail.incidentId.substring(0, 8)}
           </h1>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">Affected Service: <span className="font-semibold text-[var(--text-primary)]">{detail.serviceName}</span></p>
@@ -112,7 +112,7 @@ export default function IncidentDetail() {
         {/* Right Pane: AI Decision & Verification */}
         <div className="flex flex-col gap-6">
           {/* AI Decision details */}
-          <GlassCard className="p-5" style={{ borderLeft: '3px solid var(--accent-purple)' }}>
+          <GlassCard className="p-5" style={{ borderLeft: '3px solid var(--accent-banana)' }}>
             <h2 className="text-xs font-semibold uppercase tracking-widest mb-4 flex items-center gap-2 text-[var(--text-secondary)]">
               <Brain size={14} /> AI Decision & Reasoning
             </h2>
@@ -122,9 +122,9 @@ export default function IncidentDetail() {
                 <span
                   className="text-xs font-bold px-3 py-1.5 rounded-lg"
                   style={{
-                    background: 'rgba(124,58,237,0.12)',
-                    color: 'var(--accent-purple)',
-                    border: '1px solid rgba(124,58,237,0.2)',
+                    background: 'rgba(180,255,50,0.08)',
+                    color: 'var(--accent-banana)',
+                    border: '1px solid rgba(180,255,50,0.15)',
                   }}
                 >
                   {detail.aiDecision.decisionType}
@@ -138,7 +138,7 @@ export default function IncidentDetail() {
                       className="h-2 rounded-full progress-bar-glow animate-pulse"
                       style={{
                         width: `${detail.aiDecision.confidence * 100}%`,
-                        background: 'linear-gradient(90deg, var(--accent-purple), var(--accent-cyan))',
+                        background: 'linear-gradient(90deg, var(--accent-banana), var(--accent-cyan))',
                       }}
                     />
                   </div>
@@ -163,7 +163,7 @@ export default function IncidentDetail() {
             </h2>
             <div className="space-y-4">
               {[
-                { label: 'CPU Load', value: detail.metricsSnapshot.cpu, unit: '%', color: 'var(--accent-purple)', icon: <Cpu size={12} /> },
+                { label: 'CPU Load', value: detail.metricsSnapshot.cpu, unit: '%', color: 'var(--accent-banana)', icon: <Cpu size={12} /> },
                 { label: 'Memory RAM', value: detail.metricsSnapshot.memory, unit: ' MB', color: 'var(--accent-cyan)', icon: <MemoryStick size={12} /> },
                 { label: 'Request Errors', value: detail.metricsSnapshot.errorRate, unit: ' errors/min', color: '#ef4444', icon: <AlertTriangle size={12} /> },
               ].map(({ label, value, unit, color, icon }) => (

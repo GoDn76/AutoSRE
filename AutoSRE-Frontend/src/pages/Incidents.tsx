@@ -6,9 +6,9 @@ import type { IncidentResponse, DecisionType } from '../types/api';
 import GlassCard from '../components/glass/GlassCard';
 
 const decisionColors: Record<DecisionType, { bg: string; text: string; border: string }> = {
-  CODE_FIX: { bg: 'rgba(16,185,129,0.06)', text: '#10b981', border: 'rgba(16,185,129,0.2)' },
-  RESTART: { bg: 'rgba(124,58,237,0.06)', text: '#a855f7', border: 'rgba(124,58,237,0.2)' },
-  SCALE: { bg: 'rgba(6,182,212,0.06)', text: '#06b6d4', border: 'rgba(6,182,212,0.2)' },
+  CODE_FIX: { bg: 'rgba(0,229,204,0.06)', text: 'var(--accent-cyan)', border: 'rgba(0,229,204,0.2)' },
+  RESTART: { bg: 'rgba(180,255,50,0.06)', text: 'var(--accent-banana)', border: 'rgba(180,255,50,0.2)' },
+  SCALE: { bg: 'rgba(56,189,248,0.06)', text: 'var(--accent-blue)', border: 'rgba(56,189,248,0.2)' },
   ROLLBACK: { bg: 'rgba(239,68,68,0.06)', text: '#ef4444', border: 'rgba(239,68,68,0.2)' },
   RATE_LIMIT: { bg: 'rgba(245,158,11,0.06)', text: '#f59e0b', border: 'rgba(245,158,11,0.2)' },
   NO_ACTION: { bg: 'rgba(255,255,255,0.03)', text: 'var(--text-secondary)', border: 'var(--border-color)' },
@@ -126,7 +126,7 @@ export default function Incidents() {
                     className="grid grid-cols-[1.5fr_1.5fr_1.5fr_1fr_2.5fr_2fr_30px] hover:bg-[var(--row-hover)] transition-colors cursor-pointer py-4 px-6 items-center text-xs text-[var(--text-secondary)]"
                   >
                     {/* Column 1: ID */}
-                    <div className="font-mono font-bold text-[var(--accent-purple)]">
+                    <div className="font-mono font-bold text-[var(--accent-cyan)]">
                       INC-{inc.incidentId.substring(0, 8)}
                     </div>
 
@@ -150,9 +150,9 @@ export default function Incidents() {
                       <span
                         className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider"
                         style={{
-                          background: isHealed ? 'rgba(16,185,129,0.1)' : isFailed ? 'rgba(239,68,68,0.1)' : 'rgba(124,58,237,0.1)',
-                          color: isHealed ? '#10b981' : isFailed ? '#ef4444' : '#a855f7',
-                          border: `1px solid ${isHealed ? 'rgba(16,185,129,0.2)' : isFailed ? 'rgba(239,68,68,0.2)' : 'rgba(124,58,237,0.2)'}`,
+                          background: isHealed ? 'rgba(0,229,204,0.08)' : isFailed ? 'rgba(239,68,68,0.08)' : 'rgba(180,255,50,0.08)',
+                          color: isHealed ? 'var(--accent-cyan)' : isFailed ? '#ef4444' : 'var(--accent-banana)',
+                          border: `1px solid ${isHealed ? 'rgba(0,229,204,0.15)' : isFailed ? 'rgba(239,68,68,0.15)' : 'rgba(180,255,50,0.15)'}`,
                         }}
                       >
                         {inc.status}
@@ -167,7 +167,7 @@ export default function Incidents() {
                             className="h-2 rounded-full progress-bar-glow animate-pulse"
                             style={{
                               width: `${inc.confidence * 100}%`,
-                              background: 'linear-gradient(90deg, var(--accent-purple), var(--accent-cyan))',
+                              background: 'linear-gradient(90deg, var(--accent-banana), var(--accent-cyan))',
                             }}
                           />
                         </div>

@@ -18,7 +18,7 @@ export interface TimeDataPoint {
 interface LineChartProps {
   data: TimeDataPoint[];
   color?: string;
-  glowClass?: 'chart-glow-cyan' | 'chart-glow-purple' | 'chart-glow-blue' | 'chart-glow-red';
+  glowClass?: 'chart-glow-cyan' | 'chart-glow-purple' | 'chart-glow-blue' | 'chart-glow-red' | 'chart-glow-banana';
   label: string;
   unit?: string;
   height?: number;

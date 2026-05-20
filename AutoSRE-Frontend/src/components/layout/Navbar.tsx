@@ -14,13 +14,13 @@ export default function Navbar({ onRefresh, isRefreshing }: NavbarProps) {
   return (
     <header
       style={{
-        background: 'var(--card-bg)',
-        backdropFilter: 'blur(20px)',
+        background: 'var(--surface-elevated)',
+        backdropFilter: 'blur(24px) saturate(1.4)',
         borderBottom: '1px solid var(--border-color)',
         height: 56,
         position: 'fixed',
         top: 0,
-        left: 220,
+        left: 230,
         right: 0,
         zIndex: 30,
         transition: 'background 0.3s ease, border-color 0.3s ease',
@@ -32,9 +32,10 @@ export default function Navbar({ onRefresh, isRefreshing }: NavbarProps) {
         <div
           className="px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase"
           style={{
-            background: 'rgba(124,58,237,0.15)',
-            border: '1px solid rgba(124,58,237,0.3)',
-            color: 'var(--accent-purple)',
+            background: 'rgba(180, 255, 50, 0.08)',
+            border: '1px solid rgba(180, 255, 50, 0.15)',
+            color: 'var(--accent-banana)',
+            letterSpacing: '0.15em',
           }}
         >
           AUTO SRE PILOT
@@ -57,9 +58,9 @@ export default function Navbar({ onRefresh, isRefreshing }: NavbarProps) {
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
-          className="p-2 rounded-lg transition-colors"
+          className="p-2 rounded-lg transition-all hover:scale-105"
           style={{
-            background: 'rgba(255, 255, 255, 0.05)',
+            background: 'rgba(180, 255, 50, 0.04)',
             border: '1px solid var(--border-color)',
             color: 'var(--text-secondary)',
             cursor: 'pointer',
@@ -71,24 +72,24 @@ export default function Navbar({ onRefresh, isRefreshing }: NavbarProps) {
 
         <div className="flex items-center gap-2">
           <div
-            className="w-2.5 h-2.5 rounded-full"
+            className="status-dot"
             style={{
-              background: isAiBrainOnline ? '#10b981' : '#ef4444',
-              boxShadow: isAiBrainOnline ? '0 0 8px #10b981' : '0 0 8px #ef4444',
+              background: isAiBrainOnline ? 'var(--accent-banana)' : '#ef4444',
+              boxShadow: isAiBrainOnline ? '0 0 8px var(--accent-banana)' : '0 0 8px #ef4444',
             }}
           />
-          <span className="text-xs font-medium" style={{ color: isAiBrainOnline ? '#10b981' : '#ef4444' }}>
+          <span className="text-xs font-medium" style={{ color: isAiBrainOnline ? 'var(--accent-banana)' : '#ef4444' }}>
             AI Engine {isAiBrainOnline ? 'ONLINE' : 'OFFLINE'}
           </span>
         </div>
 
         <button
           onClick={onRefresh}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:scale-105"
           style={{
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: '1px solid var(--border-color)',
-            color: 'var(--text-secondary)',
+            background: 'rgba(180, 255, 50, 0.06)',
+            border: '1px solid rgba(180, 255, 50, 0.1)',
+            color: 'var(--accent-banana)',
             cursor: 'pointer',
           }}
         >

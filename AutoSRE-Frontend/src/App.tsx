@@ -49,7 +49,7 @@ export default function App() {
         <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
         <div
           style={{
-            marginLeft: isCollapsed ? 68 : 220,
+            marginLeft: isCollapsed ? 68 : 230,
             flex: 1,
             display: 'flex',
             flexDirection: 'column',

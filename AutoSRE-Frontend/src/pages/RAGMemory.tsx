@@ -76,8 +76,8 @@ export default function RAGMemory() {
         <GlassCard
           className="p-5 transition-all"
           style={{
-            boxShadow: '0 0 20px rgba(168, 85, 247, 0.15)',
-            border: '1px solid rgba(168, 85, 247, 0.3)',
+            boxShadow: '0 0 20px var(--glow-banana)',
+            border: '1px solid rgba(180, 255, 50, 0.2)',
           }}
         >
           <div className="flex gap-3">
@@ -102,11 +102,12 @@ export default function RAGMemory() {
               disabled={loading || !query.trim()}
               className="flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold transition-all text-white"
               style={{
-                background: 'linear-gradient(135deg, var(--accent-purple), #a855f7)',
+                background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                color: '#0a0f0a',
                 border: 'none',
                 cursor: loading ? 'wait' : 'pointer',
                 opacity: !query.trim() ? 0.5 : 1,
-                boxShadow: '0 0 16px var(--glow-color)',
+                boxShadow: '0 0 16px var(--glow-banana)',
               }}
             >
               {loading ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
@@ -179,7 +180,7 @@ export default function RAGMemory() {
                   >
                     <div className="flex items-center gap-4 flex-1 min-w-0">
                       {r.incidentId ? (
-                        <span className="text-xs font-mono font-bold text-[var(--accent-purple)] shrink-0">
+                        <span className="text-xs font-mono font-bold text-[var(--accent-cyan)] shrink-0">
                           INC-{r.incidentId.substring(0, 8)}
                         </span>
                       ) : (
@@ -193,7 +194,7 @@ export default function RAGMemory() {
                             className="h-2 rounded-full progress-bar-glow"
                             style={{
                               width: `${similarity * 100}%`,
-                              background: 'linear-gradient(90deg, var(--accent-purple), var(--accent-cyan))',
+                              background: 'linear-gradient(90deg, var(--accent-banana), var(--accent-cyan))',
                             }}
                           />
                         </div>
