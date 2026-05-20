@@ -161,12 +161,12 @@ export default function ServiceDetail() {
               <div
                 className="absolute -left-[30px] top-1 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-page)]"
                 style={{
-                  background: isHealed ? '#10b981' : isFailed ? '#ef4444' : 'var(--accent-purple)',
+                  background: isHealed ? 'var(--accent-cyan)' : isFailed ? '#ef4444' : 'var(--accent-banana)',
                   boxShadow: isHealed
-                    ? '0 0 6px #10b981'
+                    ? '0 0 6px var(--accent-cyan)'
                     : isFailed
                     ? '0 0 6px #ef4444'
-                    : '0 0 6px var(--accent-purple)',
+                    : '0 0 6px var(--accent-banana)',
                 }}
               />
               <div className="flex items-center justify-between">
@@ -178,8 +178,9 @@ export default function ServiceDetail() {
                     <span
                       className="text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
                       style={{
-                        background: isHealed ? 'rgba(16,185,129,0.1)' : isFailed ? 'rgba(239,68,68,0.1)' : 'rgba(124,58,237,0.1)',
-                        color: isHealed ? '#10b981' : isFailed ? '#ef4444' : '#a855f7',
+                        background: isHealed ? 'rgba(0,229,204,0.08)' : isFailed ? 'rgba(239,68,68,0.08)' : 'rgba(180,255,50,0.08)',
+                        color: isHealed ? 'var(--accent-cyan)' : isFailed ? '#ef4444' : 'var(--accent-banana)',
+                        border: `1px solid ${isHealed ? 'rgba(0,229,204,0.15)' : isFailed ? 'rgba(239,68,68,0.15)' : 'rgba(180,255,50,0.15)'}`,
                       }}
                     >
                       {inc.status}
@@ -235,7 +236,7 @@ export default function ServiceDetail() {
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate('/services')}
-            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:text-[var(--accent-purple)]"
+            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:text-[var(--accent-banana)]"
             style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
           >
             <ArrowLeft size={16} /> Back
@@ -269,7 +270,7 @@ export default function ServiceDetail() {
                 href={service.metricsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-[var(--accent-purple)] hover:underline"
+                className="flex items-center gap-1 hover:text-[var(--accent-banana)] hover:underline"
               >
                 Metrics Endpoint <ExternalLink size={10} />
               </a>
@@ -281,8 +282,13 @@ export default function ServiceDetail() {
         <button
           onClick={handleManualHeal}
           disabled={healing}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all bg-[var(--accent-purple)] hover:brightness-110 disabled:opacity-50"
-          style={{ cursor: 'pointer' }}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+          style={{
+            background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+            color: '#0a0f0a',
+            cursor: 'pointer',
+            boxShadow: '0 0 10px var(--glow-banana)',
+          }}
         >
           <Play size={12} />
           {healing ? 'Triggering Healing...' : 'Trigger Manual Heal'}
@@ -296,7 +302,7 @@ export default function ServiceDetail() {
             <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-bold">CPU Usage</span>
             <p className="text-lg font-bold text-[var(--text-primary)] mt-1">{service.cpuUsage.toFixed(2)}%</p>
           </div>
-          <Cpu size={20} className="text-[var(--accent-purple)]" />
+          <Cpu size={20} style={{ color: 'var(--accent-banana)' }} />
         </GlassCard>
 
         <GlassCard className="p-5 flex items-center justify-between">
@@ -318,11 +324,11 @@ export default function ServiceDetail() {
         <GlassCard className="p-5 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-bold">Last Incident Case</span>
-            <p className="text-lg font-bold text-[#a855f7] mt-1 truncate max-w-[120px]" title={service.lastIncidentId}>
+            <p className="text-lg font-bold mt-1 truncate max-w-[120px]" style={{ color: 'var(--accent-banana)' }} title={service.lastIncidentId}>
               {service.lastIncidentId || 'N/A'}
             </p>
           </div>
-          <ShieldCheck size={20} className="text-[#a855f7]" />
+          <ShieldCheck size={20} style={{ color: 'var(--accent-banana)' }} />
         </GlassCard>
       </div>
 
@@ -330,13 +336,13 @@ export default function ServiceDetail() {
       <div className="space-y-6">
         <GlassCard className="p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Cpu size={16} className="text-[var(--accent-purple)]" />
+            <Cpu size={16} style={{ color: 'var(--accent-banana)' }} />
             <h2 className="text-sm font-bold text-[var(--text-primary)]">CPU Load Trend (%)</h2>
           </div>
           <LineChart
             data={history.cpu}
-            color="var(--accent-purple)"
-            glowClass="chart-glow-purple"
+            color="var(--accent-banana)"
+            glowClass="chart-glow-banana"
             label="CPU Load"
             unit="%"
             height={220}

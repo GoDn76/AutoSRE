@@ -87,7 +87,7 @@ export default function AI() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <GlassCard className="p-6">
           <div className="flex items-center gap-3">
-            <Sparkles size={24} className="text-[var(--accent-purple)]" />
+            <Sparkles size={24} style={{ color: 'var(--accent-banana)' }} />
             <div>
               <p className="text-xs text-[var(--text-muted)] uppercase tracking-wider">Average Confidence</p>
               <p className="text-2xl font-bold mt-1 text-[var(--text-primary)]">
@@ -138,8 +138,8 @@ export default function AI() {
           <h2 className="text-sm font-bold mb-4 text-[var(--text-primary)]">Decision Confidence over time (%)</h2>
           <LineChart
             data={getConfidenceTrendData()}
-            color="var(--accent-purple)"
-            glowClass="chart-glow-purple"
+            color="var(--accent-banana)"
+            glowClass="chart-glow-banana"
             label="Confidence"
             unit="%"
             height={260}

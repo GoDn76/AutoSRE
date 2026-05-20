@@ -155,8 +155,8 @@ export default function Services() {
                       {svc.replicas}
                     </div>
 
-                    {/* Column 6: Last Incident ID */}
-                    <div className="font-mono text-[var(--accent-purple)] truncate pr-2">
+                     {/* Column 6: Last Incident ID */}
+                    <div className="font-mono text-[var(--accent-cyan)] truncate pr-2">
                       {svc.lastIncidentId || 'N/A'}
                     </div>
 
@@ -165,8 +165,13 @@ export default function Services() {
                       <button
                         onClick={(e) => handleManualHeal(svc.serviceName, e)}
                         disabled={healingService === svc.serviceName}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all bg-[var(--accent-purple)] text-white hover:brightness-110 disabled:opacity-50"
-                        style={{ cursor: 'pointer' }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all disabled:opacity-50"
+                        style={{
+                          background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                          color: '#0a0f0a',
+                          cursor: 'pointer',
+                          boxShadow: '0 0 10px var(--glow-banana)',
+                        }}
                       >
                         <Play size={10} />
                         {healingService === svc.serviceName ? 'Healing...' : 'Manual Heal'}

@@ -37,7 +37,7 @@ export default function Metrics() {
               {avgCpu1m.toFixed(1)}% / {avgCpu5m.toFixed(1)}%
             </p>
           </div>
-          <Cpu size={24} style={{ color: 'var(--accent-purple)' }} />
+          <Cpu size={24} style={{ color: 'var(--accent-banana)' }} />
         </GlassCard>
 
         <GlassCard className="p-5 flex items-center justify-between">
@@ -75,13 +75,13 @@ export default function Metrics() {
       <div className="space-y-6">
         <GlassCard className="p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Cpu size={16} className="text-[var(--accent-purple)]" />
+            <Cpu size={16} style={{ color: 'var(--accent-banana)' }} />
             <h2 className="text-sm font-bold text-[var(--text-primary)]">Host System CPU Load Trend (%)</h2>
           </div>
           <LineChart
             data={cpuTrend}
-            color="var(--accent-purple)"
-            glowClass="chart-glow-purple"
+            color="var(--accent-banana)"
+            glowClass="chart-glow-banana"
             label="System CPU Load"
             unit="%"
             height={260}
@@ -150,13 +150,13 @@ export default function Metrics() {
 
         <GlassCard className="p-6">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp size={16} className="text-[var(--accent-purple)]" />
+            <TrendingUp size={16} style={{ color: 'var(--accent-banana)' }} />
             <h2 className="text-sm font-bold text-[var(--text-primary)]">Healing Success Rate Timeline (%)</h2>
           </div>
           <LineChart
             data={healingSuccessTrend}
-            color="var(--accent-purple)"
-            glowClass="chart-glow-purple"
+            color="var(--accent-banana)"
+            glowClass="chart-glow-banana"
             label="Success Rate"
             unit="%"
             height={260}

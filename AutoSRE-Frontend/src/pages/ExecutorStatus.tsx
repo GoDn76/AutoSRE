@@ -158,9 +158,9 @@ export default function ExecutorStatus() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
-                    <TrendingUp size={14} className="text-[var(--accent-purple)]" /> Max Scale Replica Limit
+                    <TrendingUp size={14} style={{ color: 'var(--accent-banana)' }} /> Max Scale Replica Limit
                   </span>
-                  <span className="font-mono font-bold text-[var(--accent-purple)]">{maxScale} / 10</span>
+                  <span className="font-mono font-bold" style={{ color: 'var(--accent-banana)' }}>{maxScale} / 10</span>
                 </div>
                 <input
                   type="range"
@@ -242,8 +242,9 @@ export default function ExecutorStatus() {
           disabled={saving}
           className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all text-white flex items-center gap-2 disabled:opacity-50 cursor-pointer"
           style={{
-            background: 'linear-gradient(135deg, var(--accent-purple), #a855f7)',
-            boxShadow: '0 0 16px var(--glow-color)',
+            background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+            color: '#0a0f0a',
+            boxShadow: '0 0 16px var(--glow-banana)',
           }}
         >
           {saving && <Loader2 size={12} className="animate-spin" />}

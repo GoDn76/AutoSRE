@@ -1,87 +1,149 @@
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useSystemStore } from '../store/systemStore';
-import EarthCanvas from '../components/canvas/EarthCanvas';
 import LineChart from '../components/charts/LineChart';
 import GlassCard from '../components/glass/GlassCard';
-import { Server, AlertTriangle, Cpu, MemoryStick, Brain, ChevronRight } from 'lucide-react';
+import { 
+  Server, AlertTriangle, Cpu, MemoryStick, ChevronRight, 
+  Database, CheckCircle, Zap, Shield 
+} from 'lucide-react';
+
+interface TerminalLogLine {
+  text: string;
+  color: string;
+  bold?: boolean;
+  fontStyle?: 'normal' | 'italic';
+}
+
+// Log sequences for SRE Agent Terminal Simulator
+const terminalScenarios: Record<'leak' | 'exception' | 'drift', TerminalLogLine[]> = {
+  leak: [
+    { text: '[00:01:02] SCRAPER: Monitored victim-python memory load rising rapidly...', color: 'var(--text-secondary)' },
+    { text: '[00:01:05] ANALYZER: Memory consumption exceeded critical threshold: 91.4%', color: '#ef4444' },
+    { text: '[00:01:07] BRAIN: Querying Vector RAG Memory store for incident signatures...', color: 'var(--accent-banana)' },
+    { text: '[00:01:09] RAG: Match found! INC-4927 (Memory leak resolved by container restart)', color: 'var(--accent-cyan)' },
+    { text: '[00:01:11] EXECUTOR: Running remediation playbook... restarting service container', color: 'var(--accent-banana)' },
+    { text: '[00:01:13] ORCHESTRATOR: Health probe verified container state. Status: RUNNING', color: '#10b981' },
+    { text: '[00:01:15] VERIFICATION: Memory load stabilized at 14.2%. REMEDIATION SUCCESSFUL.', color: '#10b981', bold: true }
+  ],
+  exception: [
+    { text: '[00:02:10] SCRAPER: HTTP error rate spike detected (502 Bad Gateway)...', color: '#ef4444' },
+    { text: '[00:02:12] TELEMETRY: Traceback discovered in service log stream...', color: 'var(--text-secondary)' },
+    { text: '[00:02:14] LOGS: "KeyError: \'api_key\' at router.py line 45"', color: '#ef4444', fontStyle: 'italic' },
+    { text: '[00:02:16] BRAIN: Synthesizing hotpatch code diff correction...', color: 'var(--accent-banana)' },
+    { text: '[00:02:18] EXECUTOR: Deploying hotpatch code diff to container workspace...', color: 'var(--accent-cyan)' },
+    { text: '[00:02:21] PROBE: Testing endpoints /health... response: 200 OK', color: '#10b981' },
+    { text: '[00:02:23] VERIFICATION: Error rate stabilized at 0.00%. SYSTEM COMPLIANT.', color: '#10b981', bold: true }
+  ],
+  drift: [
+    { text: '[00:03:01] SCRAPER: Configuration mismatch detected on port replica set...', color: 'var(--text-secondary)' },
+    { text: '[00:03:03] ANALYZER: Config drift found: actual state replicas=2, target state replicas=5', color: '#f59e0b' },
+    { text: '[00:03:05] BRAIN: Checking policy authority database permissions...', color: 'var(--accent-banana)' },
+    { text: '[00:03:07] EXECUTOR: Executing autoscaling script. Scaling replicas to 5...', color: 'var(--accent-cyan)' },
+    { text: '[00:03:09] DOCKER: Scaled victim-python replication factor successfully.', color: 'var(--accent-cyan)' },
+    { text: '[00:03:11] VERIFICATION: Policy synced. Replicas active: 5/5. REMEDIATION SUCCESSFUL.', color: '#10b981', bold: true }
+  ]
+};
+
+import { useState, useEffect } from 'react';
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { systemMetrics, isAiBrainOnline, cpuTrend, memoryTrend } = useSystemStore();
+  const { cpuTrend } = useSystemStore();
 
-  const kpis = [
-    {
-      label: 'Total Monitored Services',
-      value: systemMetrics?.totalServices ?? 0,
-      icon: Server,
-      color: 'var(--accent-cyan)',
+  // Simulator State
+  const [activeScenario, setActiveScenario] = useState<'leak' | 'exception' | 'drift'>('leak');
+  const [terminalLogs, setTerminalLogs] = useState<TerminalLogLine[]>([]);
+  const [logIndex, setLogIndex] = useState(0);
+
+  // Typewriter log effect
+  useEffect(() => {
+    setTerminalLogs([]);
+    setLogIndex(0);
+  }, [activeScenario]);
+
+  useEffect(() => {
+    const currentScenarioLogs = terminalScenarios[activeScenario];
+    if (logIndex < currentScenarioLogs.length) {
+      const timer = setTimeout(() => {
+        setTerminalLogs((prev) => [...prev, currentScenarioLogs[logIndex]]);
+        setLogIndex(logIndex + 1);
+      }, 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [logIndex, activeScenario]);
+
+  // Animation variants for viewport reveal
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15,
+      },
     },
-    {
-      label: 'Active Failures Detected',
-      value: systemMetrics?.activeIncidents ?? 0,
-      icon: AlertTriangle,
-      color: '#ef4444',
+  } as const;
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: 'spring',
+        stiffness: 80,
+        damping: 15,
+      },
     },
-    {
-      label: 'Host System CPU Load',
-      value: `${(systemMetrics?.avgCpu ?? 0.0).toFixed(1)}%`,
-      icon: Cpu,
-      color: 'var(--accent-purple)',
-    },
-    {
-      label: 'Resident RAM Load',
-      value: `${Math.round(systemMetrics?.avgMemory ?? 0.0)} MB`,
-      icon: MemoryStick,
-      color: 'var(--accent-blue)',
-    },
-  ];
+  } as const;
 
   return (
-    <div className="fade-in space-y-12 relative">
-      {/* Background Milky Way Image Overlay */}
-      <div 
-        className="absolute top-[-80px] left-0 w-full h-[720px] pointer-events-none opacity-65 bg-no-repeat bg-[center_top] bg-cover -z-10"
-        style={{ 
-          backgroundImage: 'url("/milky-way.png")',
-          maskImage: 'linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 25%, rgba(0,0,0,1) 60%), radial-gradient(ellipse at 70% top, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 85%)',
-          WebkitMaskImage: 'linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 25%, rgba(0,0,0,1) 60%), radial-gradient(ellipse at 70% top, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 85%)',
-          maskComposite: 'intersect',
-          WebkitMaskComposite: 'source-in'
-        }}
-      />
+    <div className="space-y-20 relative pb-16 overflow-hidden">
+      {/* Background Grid & Blur Highlights */}
+      <div className="absolute inset-0 scanline-grid opacity-30 pointer-events-none -z-20" />
+      <div className="absolute top-[20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--accent-banana)]/3 blur-[150px] pointer-events-none -z-20" />
+      <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--accent-cyan)]/3 blur-[150px] pointer-events-none -z-20" />
 
-      {/* 3D Earth Hero Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center pt-4">
-        {/* Left CTA Column */}
-        <div className="space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-[var(--accent-purple)]/10 text-[var(--accent-purple)] border border-[var(--accent-purple)]/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-purple)] animate-ping" />
-            Autonomous Orchestration v2.0
+      {/* Hero Section */}
+      <motion.div 
+        className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-8"
+        initial="hidden"
+        animate="visible"
+        variants={containerVariants}
+      >
+        {/* Left Call to Action Panel */}
+        <motion.div className="lg:col-span-6 space-y-6" variants={itemVariants}>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-[var(--accent-banana)]/8 border border-[var(--accent-banana)]/20"
+               style={{ boxShadow: '0 0 15px var(--glow-banana)' }}>
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-banana)] animate-ping" />
+            Autonomous Remediation v2.0
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
-            AutoSRE <br />
-            <span className="bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-purple)] bg-clip-text text-transparent">
-              Mission Control
+            Self-Healing Systems <br />
+            <span className="bg-gradient-to-r from-[var(--accent-banana)] to-[var(--accent-cyan)] bg-clip-text text-transparent">
+              Engineered for SREs
             </span>
           </h1>
           <p className="text-sm md:text-base text-[var(--text-secondary)] leading-relaxed max-w-lg">
-            A production-grade autonomous agent platform that continuously monitors microservices, diagnoses failures via RAG-memory logs, and deploys precise code patches or policy healing workflows dynamically.
+            Stop manually parsing logs and writing one-off recovery scripts. OpsMind continuously scrapes system telemetry, query-matches failure logs using AI vector memory search, and deploys automatic hotpatches and container actions.
           </p>
+
           <div className="flex flex-wrap gap-4 pt-2">
             <button
               onClick={() => navigate('/dashboard')}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:brightness-110"
+              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95"
               style={{
-                background: 'linear-gradient(135deg, var(--accent-purple), #a855f7)',
+                background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+                color: '#0a0f0a',
                 cursor: 'pointer',
-                boxShadow: '0 0 16px var(--glow-color)',
+                boxShadow: '0 0 20px var(--glow-banana)',
               }}
             >
               Launch Dashboard <ChevronRight size={16} />
             </button>
             <button
               onClick={() => navigate('/register')}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
+              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:bg-white/10 active:scale-95"
               style={{
                 background: 'rgba(255, 255, 255, 0.03)',
                 border: '1px solid var(--border-color)',
@@ -92,84 +154,259 @@ export default function Landing() {
               Protect New Service
             </button>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Right Canvas Column */}
-        <div className="relative flex justify-center items-center w-full">
-          {/* Subtle radial light back-glow */}
-          <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--accent-purple)]/8 blur-[100px]" />
-          <EarthCanvas isOnline={isAiBrainOnline} />
-        </div>
-      </div>
+        {/* Right Console Simulator Column */}
+        <motion.div className="lg:col-span-6 flex flex-col items-center" variants={itemVariants}>
+          <div className="w-full max-w-lg glass-card overflow-hidden flex flex-col border border-[var(--border-color)]"
+               style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.4), 0 0 30px var(--glow-banana)' }}>
+            
+            {/* Terminal Header */}
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-color)] bg-black/40">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/80" />
+                <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
+                <div className="w-3 h-3 rounded-full bg-green-500/80" />
+                <span className="text-[10px] font-mono text-[var(--text-muted)] ml-2 uppercase font-semibold">OPSMIND COGNITIVE WORKSPACE</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-[10px] text-green-500 font-mono font-bold">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" /> LIVE SIM
+              </div>
+            </div>
 
-      {/* Sub-Hero KPI Fold */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-            Live Telemetry Folders
-          </p>
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
-            <Brain
-              size={13}
-              className={isAiBrainOnline ? 'text-[var(--accent-cyan)]' : 'text-red-500'}
-            />
-            <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase">
-              AI Cognitive Status: {isAiBrainOnline ? 'Active' : 'Offline'}
-            </span>
-          </div>
-        </div>
+            {/* Scenario Picker Tab Row */}
+            <div className="flex border-b border-[var(--border-color)] bg-black/25">
+              {(['leak', 'exception', 'drift'] as const).map((scen) => (
+                <button
+                  key={scen}
+                  onClick={() => setActiveScenario(scen)}
+                  className="flex-1 py-2 text-[10px] font-bold tracking-wider font-mono uppercase transition-colors"
+                  style={{
+                    background: activeScenario === scen ? 'rgba(180, 255, 50, 0.04)' : 'transparent',
+                    color: activeScenario === scen ? 'var(--accent-banana)' : 'var(--text-secondary)',
+                    borderBottom: activeScenario === scen ? '2px solid var(--accent-banana)' : 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {scen === 'leak' && 'Memory Leak'}
+                  {scen === 'exception' && 'Code Exception'}
+                  {scen === 'drift' && 'Replica Drift'}
+                </button>
+              ))}
+            </div>
 
-        {/* Dynamic KPIs */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {kpis.map((kpi, idx) => {
-            const Icon = kpi.icon;
-            return (
-              <GlassCard key={idx} className="p-5 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold">
-                    {kpi.label}
-                  </span>
-                  <p className="text-2xl font-bold text-[var(--text-primary)] mt-1">{kpi.value}</p>
+            {/* Terminal Screen Console */}
+            <div className="p-5 font-mono text-[11px] h-60 bg-black/75 overflow-y-auto scrollbar-custom space-y-2 flex flex-col justify-start">
+              <AnimatePresence>
+                {terminalLogs.map((log, idx) => (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3 }}
+                    style={{
+                      color: log.color,
+                      fontWeight: log.bold ? 'bold' : 'normal',
+                      fontStyle: log.fontStyle ?? 'normal',
+                      textShadow: log.bold ? '0 0 8px rgba(16, 185, 129, 0.3)' : 'none'
+                    }}
+                  >
+                    {log.text}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              
+              {/* Pulsing blinking caret indicator */}
+              {logIndex < terminalScenarios[activeScenario].length ? (
+                <div className="flex items-center gap-1 mt-1 text-[var(--text-muted)]">
+                  <span>Thinking...</span>
+                  <span className="w-1.5 h-3.5 bg-[var(--text-muted)] animate-pulse" />
                 </div>
-                <Icon size={24} style={{ color: kpi.color }} />
-              </GlassCard>
-            );
-          })}
+              ) : (
+                <div className="flex items-center gap-1.5 mt-2.5 px-3 py-2 rounded-lg bg-green-500/5 border border-green-500/10 text-green-400 font-bold justify-center text-[10px]">
+                  <CheckCircle size={12} /> REMEDIATION LOG VERIFIED BY AI ORCHESTRATOR
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Stitch & Flow Pipeline Diagram */}
+      <motion.div 
+        className="space-y-6 pt-6"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: '-100px' }}
+        variants={containerVariants}
+      >
+        <motion.div className="text-center max-w-xl mx-auto space-y-2" variants={itemVariants}>
+          <h2 className="text-2xl font-bold text-[var(--text-primary)]">The Stitch & Flow Healing Loop</h2>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Continuous system telemetry analysis connecting logs, metrics, vector search databases, and automated playbook outputs.
+          </p>
+        </motion.div>
+
+        {/* Pipeline Diagram */}
+        <motion.div className="glass-card p-6 md:p-10 relative overflow-hidden" variants={itemVariants}>
+          <div className="absolute top-[50%] left-0 w-full h-[2px] bg-[var(--border-color)] -translate-y-1/2 hidden md:block" />
+          
+          {/* Animated Glow Flow Dot */}
+          <motion.div 
+            className="absolute top-[50%] w-6 h-6 rounded-full bg-[var(--accent-banana)] blur-md -translate-y-1/2 hidden md:block"
+            animate={{ left: ['5%', '95%'] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+          />
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-6 relative z-10">
+            {[
+              { step: '01', title: 'Data Scrape', desc: 'Prometheus metrics & stdout streams scraped every 5s.', icon: Server, color: 'var(--accent-cyan)' },
+              { step: '02', title: 'Anomaly Detect', desc: 'SLA threshold breaches trigger immediate diagnosis.', icon: AlertTriangle, color: '#ef4444' },
+              { step: '03', title: 'Retrieve (RAG)', desc: 'AI queries vector database for past runbooks.', icon: Database, color: 'var(--accent-purple)' },
+              { step: '04', title: 'Apply Patch', desc: 'Playbooks execute code diffs or API actions.', icon: Zap, color: 'var(--accent-banana)' },
+              { step: '05', title: 'Verify Status', desc: 'Telemetry checks confirm healthy service status.', icon: Shield, color: 'var(--accent-cyan)' },
+            ].map((node, i) => {
+              const Icon = node.icon;
+              return (
+                <div key={i} className="flex flex-col items-center text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center relative transition-transform hover:scale-110"
+                       style={{ 
+                         background: 'var(--card-bg)', 
+                         border: `1.5px solid ${node.color}`,
+                         boxShadow: `0 0 15px ${node.color}20`
+                       }}>
+                    <Icon size={18} style={{ color: node.color }} />
+                    <span className="absolute -top-2 -right-2 text-[8px] font-mono px-1.5 py-0.5 rounded-full font-bold bg-black/80 border border-[var(--border-color)] text-[var(--text-secondary)]">
+                      {node.step}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-bold text-[var(--text-primary)]">{node.title}</h3>
+                    <p className="text-[10px] text-[var(--text-muted)] leading-relaxed mt-1">{node.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Multiple Tools Extension - Modular Toolkit Grid */}
+      <motion.div 
+        className="space-y-6 pt-6"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: '-100px' }}
+        variants={containerVariants}
+      >
+        <motion.div className="text-center max-w-xl mx-auto space-y-2" variants={itemVariants}>
+          <h2 className="text-2xl font-bold text-[var(--text-primary)]">The Autonomous SRE Toolkit</h2>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Four core extensions connecting telemetry collection directly with recovery executions.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Card 1: Vector RAG Neural Store */}
+          <motion.div variants={itemVariants}>
+            <GlassCard className="p-6 h-full flex flex-col justify-between space-y-4 hover:border-[var(--accent-banana)]/30 transition-all">
+              <div className="flex items-center gap-3">
+                <Database size={20} style={{ color: 'var(--accent-banana)' }} />
+                <div>
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Vector RAG Neural Store</h3>
+                  <p className="text-[10px] text-[var(--text-muted)] mt-0.5">Diagnose faults using past execution logs.</p>
+                </div>
+              </div>
+              
+              {/* Live search simulation container */}
+              <div className="bg-black/40 rounded-xl p-3.5 border border-[var(--border-color)] font-mono text-[10px] space-y-2">
+                <div className="flex items-center gap-1.5 text-[var(--text-muted)] border-b border-white/5 pb-2">
+                  <span className="text-[var(--accent-cyan)] font-bold">query:</span>
+                  <span>"IndexError index out of range at router.py"</span>
+                </div>
+                <div className="flex justify-between items-center bg-[var(--accent-banana)]/5 border border-[var(--accent-banana)]/10 px-2 py-1.5 rounded-lg text-[var(--accent-banana)]">
+                  <span>INC-9821.chunk_2</span>
+                  <span>99.2% match</span>
+                </div>
+                <div className="flex justify-between items-center text-[var(--text-secondary)] px-2 py-1.5 rounded-lg">
+                  <span>INC-4318.chunk_1</span>
+                  <span>78.5% match</span>
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          {/* Card 2: Code Diff Hotpatcher */}
+          <motion.div variants={itemVariants}>
+            <GlassCard className="p-6 h-full flex flex-col justify-between space-y-4 hover:border-[var(--accent-cyan)]/30 transition-all">
+              <div className="flex items-center gap-3">
+                <Zap size={20} style={{ color: 'var(--accent-cyan)' }} />
+                <div>
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Code Diff Hotpatcher</h3>
+                  <p className="text-[10px] text-[var(--text-muted)] mt-0.5">Synthesize and deploy patches automatically.</p>
+                </div>
+              </div>
+              
+              {/* Code diff mock */}
+              <div className="bg-black/40 rounded-xl p-3.5 border border-[var(--border-color)] font-mono text-[10px] space-y-1">
+                <div className="text-[var(--text-muted)]"># router.py line 45</div>
+                <div className="bg-red-500/10 text-red-400 px-2 py-0.5 rounded">- config_key = data['api_key']</div>
+                <div className="bg-green-500/10 text-green-400 px-2 py-0.5 rounded">+ config_key = data.get('api_key', 'default_env')</div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          {/* Card 3: Scale Governor HUD */}
+          <motion.div variants={itemVariants}>
+            <GlassCard className="p-6 h-full flex flex-col justify-between space-y-4 hover:border-[var(--accent-purple)]/30 transition-all">
+              <div className="flex items-center gap-3">
+                <Cpu size={20} style={{ color: 'var(--accent-purple)' }} />
+                <div>
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Scale Governor HUD</h3>
+                  <p className="text-[10px] text-[var(--text-muted)] mt-0.5">Control replication factors and thresholds.</p>
+                </div>
+              </div>
+              
+              {/* Scale meter indicator */}
+              <div className="bg-black/40 rounded-xl p-3.5 border border-[var(--border-color)] space-y-3">
+                <div className="flex justify-between items-center text-[10px]">
+                  <span className="text-[var(--text-secondary)]">Active Replicas</span>
+                  <span className="font-mono font-bold text-[var(--accent-purple)]">5 / 5 Instances</span>
+                </div>
+                <div className="flex gap-1.5">
+                  {[1, 2, 3, 4, 5].map((idx) => (
+                    <div key={idx} className="flex-1 h-3 rounded-md bg-[var(--accent-purple)] shadow-lg shadow-purple-500/20" />
+                  ))}
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          {/* Card 4: Real-time Telemetry Scrape */}
+          <motion.div variants={itemVariants}>
+            <GlassCard className="p-6 h-full flex flex-col justify-between space-y-4 hover:border-cyan-500/30 transition-all">
+              <div className="flex items-center gap-3">
+                <MemoryStick size={20} style={{ color: 'var(--accent-cyan)' }} />
+                <div>
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Real-time Telemetry Scrape</h3>
+                  <p className="text-[10px] text-[var(--text-muted)] mt-0.5">Scrapes host infrastructure streams.</p>
+                </div>
+              </div>
+              
+              {/* Telemetry charts miniature */}
+              <div className="bg-black/40 rounded-xl p-1 border border-[var(--border-color)]">
+                <LineChart 
+                  data={cpuTrend.slice(-15)} 
+                  color="var(--accent-cyan)" 
+                  glowClass="chart-glow-cyan" 
+                  label="System Load" 
+                  height={75} 
+                />
+              </div>
+            </GlassCard>
+          </motion.div>
         </div>
-      </div>
-
-      {/* Global Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <GlassCard className="p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Cpu size={16} className="text-[var(--accent-purple)]" />
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">System-Wide CPU Loading (%)</h2>
-          </div>
-          <LineChart
-            data={cpuTrend}
-            color="var(--accent-purple)"
-            glowClass="chart-glow-purple"
-            label="System CPU"
-            unit="%"
-            height={200}
-          />
-        </GlassCard>
-
-        <GlassCard className="p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <MemoryStick size={16} className="text-[var(--accent-cyan)]" />
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">System-Wide Resident Memory (MB)</h2>
-          </div>
-          <LineChart
-            data={memoryTrend}
-            color="var(--accent-cyan)"
-            glowClass="chart-glow-cyan"
-            label="System RAM"
-            unit=" MB"
-            height={200}
-          />
-        </GlassCard>
-      </div>
+      </motion.div>
     </div>
   );
 }

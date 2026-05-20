@@ -28,12 +28,12 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   return (
     <aside
       style={{
-        background: 'var(--card-bg)',
-        backdropFilter: 'blur(20px)',
+        background: 'var(--surface-elevated)',
+        backdropFilter: 'blur(24px) saturate(1.4)',
         borderRight: '1px solid var(--border-color)',
-        width: isCollapsed ? 68 : 220,
+        width: isCollapsed ? 68 : 230,
         minHeight: '100vh',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
       }}
       className="flex flex-col py-6 px-3 fixed top-0 left-0 z-40 scrollbar-custom overflow-y-auto"
     >
@@ -42,25 +42,31 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         <div
           className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
           style={{
-            background: 'linear-gradient(135deg, var(--accent-purple), var(--accent-cyan))',
-            boxShadow: '0 0 16px var(--glow-color)',
+            background: 'linear-gradient(135deg, var(--accent-banana), var(--accent-cyan))',
+            boxShadow: '0 0 20px var(--glow-banana)',
           }}
         >
-          <Zap size={18} style={{ color: '#fff' }} />
+          <Zap size={18} style={{ color: '#0a0f0a' }} />
         </div>
         {!isCollapsed && (
           <div className="fade-in">
-            <p className="text-xs font-bold" style={{ color: 'var(--text-primary)', letterSpacing: 1 }}>OPSMIND</p>
-            <p className="text-xs" style={{ color: 'var(--text-muted)', fontSize: 9 }}>AutoSRE Engine</p>
+            <p className="text-xs font-bold" style={{ color: 'var(--accent-banana)', letterSpacing: 2, fontSize: 11 }}>OPSMIND</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)', fontSize: 9 }}>AutoSRE Engine v2.0</p>
           </div>
         )}
       </div>
 
-      {/* Collapse/Retract Toggle Button */}
+      {/* Collapse Toggle */}
       <button
         onClick={onToggle}
-        className="absolute top-7 -right-3 w-6 h-6 rounded-full border flex items-center justify-center transition-all bg-[var(--card-bg)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:scale-105"
-        style={{ cursor: 'pointer', zIndex: 50 }}
+        className="absolute top-7 -right-3 w-6 h-6 rounded-full border flex items-center justify-center transition-all hover:scale-110"
+        style={{
+          cursor: 'pointer',
+          zIndex: 50,
+          background: 'var(--surface-elevated)',
+          borderColor: 'rgba(180, 255, 50, 0.1)',
+          color: 'var(--text-secondary)',
+        }}
       >
         {isCollapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
       </button>
@@ -69,21 +75,21 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       <div
         className="mx-1 mb-6 px-2.5 py-2 rounded-xl flex items-center gap-2"
         style={{
-          background: isAiBrainOnline ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)',
-          border: `1px solid ${isAiBrainOnline ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}`,
+          background: isAiBrainOnline ? 'rgba(180, 255, 50, 0.04)' : 'rgba(239, 68, 68, 0.04)',
+          border: `1px solid ${isAiBrainOnline ? 'rgba(180, 255, 50, 0.12)' : 'rgba(239, 68, 68, 0.15)'}`,
           justifyContent: isCollapsed ? 'center' : 'flex-start',
         }}
       >
         <div
-          className="w-2.5 h-2.5 rounded-full shrink-0"
+          className="status-dot shrink-0"
           style={{
-            background: isAiBrainOnline ? '#10b981' : '#ef4444',
-            boxShadow: isAiBrainOnline ? '0 0 8px #10b981' : '0 0 8px #ef4444',
+            background: isAiBrainOnline ? 'var(--accent-banana)' : '#ef4444',
+            boxShadow: isAiBrainOnline ? '0 0 10px var(--accent-banana)' : '0 0 10px #ef4444',
           }}
         />
         {!isCollapsed && (
           <div className="fade-in">
-            <p className="text-xs font-bold" style={{ color: isAiBrainOnline ? '#10b981' : '#ef4444', fontSize: 10 }}>
+            <p className="text-xs font-bold" style={{ color: isAiBrainOnline ? 'var(--accent-banana)' : '#ef4444', fontSize: 10 }}>
               BRAIN {isAiBrainOnline ? 'ONLINE' : 'OFFLINE'}
             </p>
           </div>
@@ -102,7 +108,6 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             key={to}
             to={to}
             end={to === '/'}
-            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
             title={isCollapsed ? label : undefined}
             style={({ isActive }) => ({
               display: 'flex',
@@ -111,13 +116,14 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               gap: isCollapsed ? '0px' : '12px',
               padding: '10px 14px',
               borderRadius: '10px',
-              color: isActive ? 'var(--accent-purple)' : 'var(--text-secondary)',
-              background: isActive ? 'rgba(124, 58, 237, 0.08)' : 'transparent',
-              border: isActive ? '1px solid rgba(124, 58, 237, 0.15)' : '1px solid transparent',
+              color: isActive ? 'var(--accent-banana)' : 'var(--text-secondary)',
+              background: isActive ? 'rgba(180, 255, 50, 0.06)' : 'transparent',
+              border: isActive ? '1px solid rgba(180, 255, 50, 0.1)' : '1px solid transparent',
               textDecoration: 'none',
-              transition: 'all 0.2s ease',
+              transition: 'all 0.25s ease',
               fontSize: '13px',
-              fontWeight: 500,
+              fontWeight: isActive ? 600 : 450,
+              letterSpacing: '0.01em',
             })}
           >
             <Icon size={16} className="shrink-0" />
@@ -129,7 +135,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {/* Bottom brand */}
       <div className="px-1 mt-6 pt-4" style={{ borderTop: '1px solid var(--border-color)' }}>
         <div className="flex items-center gap-2" style={{ justifyContent: isCollapsed ? 'center' : 'flex-start' }}>
-          <Zap size={13} style={{ color: 'var(--accent-purple)' }} className="shrink-0" />
+          <Zap size={13} style={{ color: 'var(--accent-banana)' }} className="shrink-0" />
           {!isCollapsed && (
             <p className="text-xs text-[var(--text-secondary)] font-medium fade-in" style={{ fontSize: 11 }}>
               Autonomous Healing
@@ -138,7 +144,7 @@ export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         </div>
         {!isCollapsed && (
           <p className="text-[10px] mt-1 text-[var(--text-muted)] pl-5 fade-in">
-            v2.0.0 · Space Station
+            v2.0.0 · Nano Banana
           </p>
         )}
       </div>
