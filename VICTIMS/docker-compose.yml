@@ -13,6 +13,8 @@ services:
     networks:
       - victim-net
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     environment:
       - AUTO_CRASH=false
     healthcheck:
@@ -29,6 +31,8 @@ services:
     networks:
       - victim-net
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     environment:
       - AUTO_CRASH=false
     healthcheck:
@@ -45,6 +49,8 @@ services:
     networks:
       - victim-net
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     environment:
       - AUTO_CRASH=false
     healthcheck:
@@ -61,10 +67,30 @@ services:
     networks:
       - victim-net
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     environment:
       - AUTO_CRASH=false
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  victim-unfixable:
+    build: ./victim-unfixable
+    container_name: victim-unfixable
+    ports:
+      - "8005:8005"
+    networks:
+      - victim-net
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      - AUTO_CRASH=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
       interval: 10s
       timeout: 3s
       retries: 3

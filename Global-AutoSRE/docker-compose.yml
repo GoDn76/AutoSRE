@@ -11,6 +11,8 @@ services:
     volumes:
       - ./chroma_db:/app/chroma_db
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
 
   prometheus:
     image: prom/prometheus:latest
@@ -22,3 +24,5 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5

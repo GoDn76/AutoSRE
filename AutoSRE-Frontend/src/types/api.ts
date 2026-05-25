@@ -1,5 +1,11 @@
 // ─── Java Control Plane DTOs ──────────────────────────────────────────────────
 
+export interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  message: string;
+}
+
 export interface ServiceListResponse {
   serviceName: string;
   status: string;
@@ -113,3 +119,108 @@ export interface RagResult {
   document?: string;
   [key: string]: unknown;
 }
+
+export interface DecisionStats {
+  total: number;
+  successful: number;
+  failed: number;
+  avg_resolution_time: number;
+  total_resolution_time: number;
+  success_rate?: number;
+}
+
+export interface MemoryStatsResponse {
+  total_incidents: number;
+  decision_stats: Record<string, DecisionStats>;
+}
+
+export interface SimilarityInfluenceResponse {
+  query_incident_id?: string | null;
+  similar_count: number;
+  similar_incidents: Array<Record<string, any>>;
+  adjusted_confidence: number;
+  decision_influence: string;
+}
+
+// ─── UPGRADED ML CORE INTEGRATION DTOs ──────────────────────────────────────────
+
+export interface ChaosTimelineEvent {
+  timestamp: string;
+  event: string;
+  description: string;
+  type: string;
+  status: 'active' | 'healing' | 'resolved' | 'system';
+}
+
+export interface ChaosStatusResponse {
+  active_injections: string[];
+  timeline: ChaosTimelineEvent[];
+}
+
+export interface BusinessRoiPoint {
+  day: string;
+  savings: number;
+}
+
+export interface BusinessMetricsResponse {
+  mttr_reduction_pct: number;
+  revenue_saved_dollars: number;
+  downtime_prevented_hours: number;
+  ai_healing_success_rate: number;
+  autonomous_resolutions: number;
+  mean_recovery_speed_secs: number;
+  mean_manual_recovery_mins: number;
+  infrastructure_savings_dollars: number;
+  roi_trajectory: BusinessRoiPoint[];
+}
+
+export interface PredictiveMemoryResponse {
+  service_id: string;
+  metrics_analyzed: number;
+  leak_detected: boolean;
+  time_to_failure_mins: number | null;
+  confidence_score: number;
+  recommended_action: string;
+  details: string;
+  timestamp: string;
+}
+
+export interface PredictiveCpuResponse {
+  service_id: string;
+  metrics_analyzed: number;
+  spike_detected: boolean;
+  confidence_score: number;
+  recommended_action: string;
+  details: string;
+  timestamp: string;
+}
+
+export interface PredictiveScalingResponse {
+  service_id: string;
+  current_replicas: number;
+  recommended_replicas: number;
+  traffic_forecast_rps: number;
+  confidence_score: number;
+  reasoning: string;
+  timestamp: string;
+}
+
+export interface AnomalyStatusResponse {
+  service_id: string;
+  anomaly_detected: boolean;
+  anomaly_type: string;
+  confidence_score: number;
+  severity_score: number;
+  details: string;
+  timestamp: string;
+}
+
+export interface DiagnoseResponse {
+  service_id: string;
+  root_cause: string;
+  confidence: number;
+  healing_action: string;
+  details: string;
+  timestamp: string;
+}
+

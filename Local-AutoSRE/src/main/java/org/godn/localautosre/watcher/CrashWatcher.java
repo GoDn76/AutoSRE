@@ -80,10 +80,40 @@ public class CrashWatcher {
                         }
                     }
                 }
-                int exitCode = process.waitFor();
+                
+                boolean finished = process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS);
+                if (!finished) {
+                    System.err.println("[WATCHER] docker logs command timed out after 10s. Forcibly destroying logs process.");
+                    process.destroyForcibly();
+                    continue;
+                }
+                int exitCode = process.exitValue();
 
                 if (exitCode == 0 && crashDetected) {
                     System.out.println("Crash detected in " + serviceId + " logs!");
+
+                    // Check if there was a recent failed incident within a 2-minute cooldown window
+                    boolean hasRecentFailure = incidentStore.getAll().stream()
+                            .filter(i -> i.serviceName().equals(serviceId))
+                            .findFirst()
+                            .map(i -> {
+                                if ("FAILED".equals(i.status())) {
+                                    try {
+                                        Instant timestamp = Instant.parse(i.timestamp());
+                                        return java.time.Duration.between(timestamp, Instant.now()).toSeconds() < 120;
+                                    } catch (Exception e) {
+                                        return false;
+                                    }
+                                }
+                                return false;
+                            })
+                            .orElse(false);
+
+                    if (hasRecentFailure) {
+                        System.out.println("[WATCHER] Service " + serviceId + " recently failed healing. Cooldown active, skipping automated heal trigger.");
+                        lastCheckTimes.put(serviceId, now);
+                        continue;
+                    }
 
                     // Read source file if available (optional — for code patch payloads)
                     String sourceCode = "# Source unavailable";
@@ -145,9 +175,10 @@ public class CrashWatcher {
                                     decision.reasoning() != null ? decision.reasoning() : "",
                                     "PENDING_APPROVAL", java.time.Instant.now().toString()
                                 ));
-                            } else if (currentMode == PolicyEngine.HealingMode.AUTO) {
+                                } else if (currentMode == PolicyEngine.HealingMode.AUTO) {
                                 boolean approved = policyEngine.validateDecision(serviceId, decision);
                                 if (approved) {
+                                    long startAutoTime = System.currentTimeMillis();
                                     String composePath = svc.getDockerComposePath();
                                     healingExecutor.executeHealing(serviceId, filePath, composePath, decision);
                                     boolean healed = ghostTrafficVerifier.verifyService(serviceId);
@@ -166,6 +197,27 @@ public class CrashWatcher {
                                         decision.reasoning() != null ? decision.reasoning() : "",
                                         finalStatus, java.time.Instant.now().toString()
                                     ));
+
+                                     double durationSeconds = (System.currentTimeMillis() - startAutoTime) / 1000.0;
+                                     
+                                     // Retrieve post-healing metrics asynchronously to feed the feedback system
+                                     double postCpuUsage    = prometheusClient.getCpuUsage(svc.getMetricsUrl());
+                                     double postMemoryUsage = prometheusClient.getMemoryUsageMb(svc.getMetricsUrl());
+                                     double postRequestRate = prometheusClient.getRequestRate(svc.getMetricsUrl());
+                                     
+                                     java.util.Map<String, Object> metricsSnapshotAfter = java.util.Map.of(
+                                         "cpuUsage", postCpuUsage,
+                                         "memoryUsage", postMemoryUsage,
+                                         "requestRate", postRequestRate
+                                     );
+                                     
+                                     brainClient.sendHealingFeedback(
+                                         payload.incidentId(), 
+                                         decision.decisionType().name(), 
+                                         healed, 
+                                         durationSeconds,
+                                         metricsSnapshotAfter
+                                     );
                                 }
                             }
                         }

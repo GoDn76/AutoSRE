@@ -13,6 +13,10 @@ import RegisterService from './pages/RegisterService';
 import ExecutorStatus from './pages/ExecutorStatus';
 import Metrics from './pages/Metrics';
 import AI from './pages/AI';
+import ChaosPanel from './pages/ChaosPanel';
+import PredictiveDashboard from './pages/PredictiveDashboard';
+import BusinessDashboard from './pages/BusinessDashboard';
+import AiDiagnosis from './pages/AiDiagnosis';
 import { getSystemMetrics } from './api/controlApi';
 import { getAiHealth } from './api/aiApi';
 import { useSystemStore } from './store/systemStore';
@@ -73,6 +77,10 @@ export default function App() {
               <Route path="/rag-memory"           element={<RAGMemory />} />
               <Route path="/register"             element={<RegisterService />} />
               <Route path="/executor"             element={<ExecutorStatus />} />
+              <Route path="/chaos"                element={<ChaosPanel />} />
+              <Route path="/predictive"           element={<PredictiveDashboard />} />
+              <Route path="/business-impact"      element={<BusinessDashboard />} />
+              <Route path="/ai-diagnosis"         element={<AiDiagnosis />} />
             </Routes>
           </main>
         </div>

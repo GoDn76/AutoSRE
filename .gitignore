@@ -26,3 +26,5 @@ reference_repos
 **/*.sw?
 
 **/data
+**/autosre_registry_db.json
+**/Global-AutoSRE/chroma_db/**

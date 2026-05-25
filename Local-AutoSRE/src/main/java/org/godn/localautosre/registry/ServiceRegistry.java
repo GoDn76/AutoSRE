@@ -30,8 +30,8 @@ public class ServiceRegistry {
             this.baseUrl = req.baseUrl();
             this.healthUrl = req.healthUrl();
             this.metricsUrl = req.metricsUrl();
-            this.logFilePath = req.logFilePath();
-            this.dockerComposePath = req.dockerComposePath();
+            this.logFilePath = getSafePath(req.logFilePath());
+            this.dockerComposePath = getSafePath(req.dockerComposePath());
         }
 
         // Getters and Setters
@@ -48,16 +48,42 @@ public class ServiceRegistry {
         public void setMetricsUrl(String metricsUrl) { this.metricsUrl = metricsUrl; }
 
         public String getLogFilePath() { return logFilePath; }
-        public void setLogFilePath(String logFilePath) { this.logFilePath = logFilePath; }
+        public void setLogFilePath(String logFilePath) { this.logFilePath = getSafePath(logFilePath); }
 
         public String getDockerComposePath() { return dockerComposePath; }
-        public void setDockerComposePath(String dockerComposePath) { this.dockerComposePath = dockerComposePath; }
+        public void setDockerComposePath(String dockerComposePath) { this.dockerComposePath = getSafePath(dockerComposePath); }
 
         public String getStatus() { return status; }
         public void setStatus(String status) { this.status = status; }
 
         public String getRegisteredAt() { return registeredAt; }
         public void setRegisteredAt(String registeredAt) { this.registeredAt = registeredAt; }
+    }
+
+    public static String getSafePath(String rawPath) {
+        if (rawPath == null || rawPath.isBlank()) {
+            return rawPath;
+        }
+        // Normalize separators
+        String normalized = rawPath.replace("\\", "/");
+        
+        // Probe direct existence
+        File directFile = new File(normalized);
+        if (directFile.exists()) {
+            return directFile.getAbsolutePath();
+        }
+
+        // Probe relative sibling/parent contexts (e.g. if running in Local-AutoSRE, we look for siblings)
+        File currentDir = new File(".").getAbsoluteFile();
+        File parentDir = currentDir.getParentFile();
+        if (parentDir != null) {
+            File probedFile = new File(parentDir, normalized);
+            if (probedFile.exists()) {
+                return probedFile.getAbsolutePath();
+            }
+        }
+        
+        return normalized;
     }
 
     private final Map<String, PersistedService> registeredServices = new ConcurrentHashMap<>();
@@ -70,6 +96,8 @@ public class ServiceRegistry {
             try {
                 PersistedService[] services = mapper.readValue(dbFile, PersistedService[].class);
                 for (PersistedService s : services) {
+                    s.setLogFilePath(getSafePath(s.getLogFilePath()));
+                    s.setDockerComposePath(getSafePath(s.getDockerComposePath()));
                     registeredServices.put(s.getServiceName(), s);
                 }
                 System.out.println("[DATABASE] Successfully restored " + registeredServices.size() + " services from data/services.json");

@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard, Server, AlertTriangle, Brain,
-  Database, Settings, Plus, Zap, Activity
+  Database, Settings, Plus, Zap, Activity, TrendingUp, Coins, ShieldAlert
 } from 'lucide-react';
 import { useSystemStore } from '../../store/systemStore';
 
@@ -12,6 +12,9 @@ const links = [
   { to: '/metrics', label: 'Infrastructure', icon: Activity },
   { to: '/ai', label: 'AI Status', icon: Brain },
   { to: '/incidents', label: 'Incidents', icon: AlertTriangle },
+  { to: '/predictive', label: 'Predictive Brain', icon: TrendingUp },
+  { to: '/business-impact', label: 'ROI Savings', icon: Coins },
+  { to: '/ai-diagnosis', label: 'AI Diagnosis', icon: ShieldAlert },
   { to: '/register', label: 'Register Service', icon: Plus },
   { to: '/rag-memory', label: 'RAG Memory', icon: Database },
   { to: '/executor', label: 'Executor Setting', icon: Settings },
@@ -22,7 +25,7 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
-export default function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
+export default function Sidebar({ isCollapsed, onToggle: _onToggle }: SidebarProps) {
   const { isAiBrainOnline } = useSystemStore();
 
   return (

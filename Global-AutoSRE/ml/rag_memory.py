@@ -1,9 +1,19 @@
+import logging
 import chromadb
 from chromadb.utils import embedding_functions
 
+logger = logging.getLogger("rag_memory")
+
 class RAGMemory:
     def __init__(self, persist_directory="./chroma_db"):
-        self.client = chromadb.PersistentClient(path=persist_directory)
+        try:
+            from ml.config import ChromaDBConfig
+            self.client = ChromaDBConfig.get_client()
+            logger.info("RAGMemory successfully resolved central ChromaDBConfig singleton client.")
+        except Exception as e:
+            logger.warning(f"RAGMemory fell back to direct PersistentClient instantiation: {str(e)}")
+            self.client = chromadb.PersistentClient(path=persist_directory)
+
         self.ef = embedding_functions.DefaultEmbeddingFunction()
         
         # Get or create a collection for incidents

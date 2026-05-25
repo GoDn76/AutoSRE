@@ -5,15 +5,15 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    host: '127.0.0.1',
+    host: '0.0.0.0',
     port: 5173,
     proxy: {
       '/api/control': {
-        target: 'http://127.0.0.1:8080',
+        target: process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8080',
         changeOrigin: true,
       },
       '/ai': {
-        target: 'http://127.0.0.1:8000',
+        target: process.env.VITE_BRAIN_URL || 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },

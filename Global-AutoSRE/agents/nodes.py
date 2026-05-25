@@ -1,14 +1,23 @@
 import ast
+import os
 from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from agents.state import SREAgentState
 from ml.rag_memory import RAGMemory
+from ml.config import settings
 
 rag_db = RAGMemory()
 
-# Assume GOOGLE_API_KEY is exported in environment
 def get_llm():
-    return ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0, convert_system_message_to_human=True)
+    # Make sure Langchain finds the key in environment if needed
+    if settings.GEMINI_API_KEY:
+        os.environ["GOOGLE_API_KEY"] = settings.GEMINI_API_KEY
+    return ChatGoogleGenerativeAI(
+        model=settings.MODEL_NAME, 
+        google_api_key=settings.GEMINI_API_KEY or None,
+        temperature=0, 
+        convert_system_message_to_human=True
+    )
 
 def doctor_node(state: SREAgentState) -> dict:
     """Analyzes the stack trace and returns a diagnosis."""
@@ -49,24 +58,23 @@ def doctor_node(state: SREAgentState) -> dict:
         "messages": state.get("messages", []) + [response]
     }
 
-def router_node(state: SREAgentState) -> str:
+def router_node(state: SREAgentState) -> dict:
     """Decides if the diagnosis requires Code Fix or specific Infra Fix."""
     diagnosis = state.get("diagnosis", "").lower()
     payload = state.get("payload", {})
     source_code = payload.get("sourceCode", payload.get("source_code"))
     
     if "database" in diagnosis or "pool" in diagnosis or "connection" in diagnosis:
-        print("   [ROUTER] Routing to DB Scaler.")
-        return "infra_scale_db"
+        decision = "INFRA_SCALE_DB"
     elif "cache" in diagnosis or "redis" in diagnosis:
-        print("   [ROUTER] Routing to Cache Healer.")
-        return "infra_flush_cache"
+        decision = "INFRA_FLUSH_CACHE"
     elif source_code:
-        print("   [ROUTER] Routing to Code Surgeon.")
-        return "code_fix"
+        decision = "CODE_FIX"
+    else:
+        decision = "INFRA_RESTART"
         
-    print("   [ROUTER] Routing to Generic Infra Restarter.")
-    return "infra_restart"
+    print(f"   [ROUTER] Decided: {decision}")
+    return {"decision": decision}
 
 def surgeon_node(state: SREAgentState) -> dict:
     """Rewrites the faulty code."""
@@ -131,8 +139,9 @@ def pr_creator_node(state: SREAgentState) -> dict:
     file_path = payload.get('filePath', payload.get('file_path', 'unknown_path'))
     source_code = payload.get('sourceCode', payload.get('source_code', ''))
     
-    # Save the actual code
-    with open("patched_code.py", "w") as f:
+    # Save the actual code to a host-accessible directory
+    os.makedirs("chroma_db/prs", exist_ok=True)
+    with open(f"chroma_db/prs/patched_code_{incident_id}.py", "w") as f:
         f.write(fix_code)
         
     # Generate the Markdown PR Artifact
@@ -153,14 +162,14 @@ def pr_creator_node(state: SREAgentState) -> dict:
 ```
  
 ## Status
-✅ Automated AST Validation Passed
-✅ Deployed by AutoSRE Engine
+Imminent release: Autonomous AST Validation Passed
+Deployed by AutoSRE Engine
 """
     
-    with open(f"PR_{incident_id}.md", "w") as f:
+    with open(f"chroma_db/prs/PR_{incident_id}.md", "w") as f:
         f.write(pr_content)
         
-    print(f"   Generated PR_{incident_id}.md")
+    print(f"   Generated chroma_db/prs/PR_{incident_id}.md")
     
     # Store in Vector DB for future use
     try:

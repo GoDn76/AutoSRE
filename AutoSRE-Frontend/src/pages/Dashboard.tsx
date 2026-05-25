@@ -5,7 +5,7 @@ import {
   Activity, ShieldAlert, ChevronRight, CheckCircle2,
   Wrench, Terminal, RotateCcw, Database, X
 } from 'lucide-react';
-import { getIncidents } from '../api/controlApi';
+import { getIncidents, getServices } from '../api/controlApi';
 import { useSystemStore } from '../store/systemStore';
 import GlassCard from '../components/glass/GlassCard';
 import LineChart from '../components/charts/LineChart';
@@ -116,15 +116,31 @@ export default function Dashboard() {
   } = useSystemStore();
 
   const [incidents, setIncidents] = useState<IncidentResponse[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [loadingIncidents, setLoadingIncidents] = useState(true);
   const [toolsPanelOpen, setToolsPanelOpen] = useState(false);
 
   useEffect(() => {
-    getIncidents()
-      .then((data) => setIncidents(data || []))
-      .catch((err) => console.error('Failed to fetch incidents:', err))
-      .finally(() => setLoadingIncidents(false));
+    const fetchDashboardData = () => {
+      Promise.all([
+        getIncidents(),
+        getServices()
+      ])
+        .then(([incidentsData, servicesData]) => {
+          setIncidents(incidentsData || []);
+          setServices(servicesData || []);
+        })
+        .catch((err) => console.error('Failed to fetch dashboard data:', err))
+        .finally(() => setLoadingIncidents(false));
+    };
+
+    fetchDashboardData();
+    const interval = setInterval(fetchDashboardData, 5000);
+    return () => clearInterval(interval);
   }, []);
+
+  const totalNodes = services.length || 4;
+  const runningNodes = services.filter(s => s.status === 'RUNNING').length;
 
   return (
     <div className="fade-in space-y-8">
@@ -175,10 +191,18 @@ export default function Dashboard() {
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-[var(--text-secondary)]">Dynamic Discovery Nodes</span>
-                  <span className="font-semibold" style={{ color: 'var(--accent-banana)' }}>4 / 4 Registered</span>
+                  <span className="font-semibold" style={{ color: runningNodes < totalNodes ? '#ef4444' : 'var(--accent-banana)' }}>
+                    {runningNodes} / {totalNodes} Registered
+                  </span>
                 </div>
                 <div className="h-1.5 rounded-full" style={{ background: 'var(--border-color)' }}>
-                  <div className="h-1.5 rounded-full" style={{ width: '100%', background: 'var(--accent-banana)' }} />
+                  <div
+                    className="h-1.5 rounded-full transition-all duration-500"
+                    style={{
+                      width: `${(runningNodes / totalNodes) * 100}%`,
+                      background: runningNodes < totalNodes ? '#ef4444' : 'var(--accent-banana)'
+                    }}
+                  />
                 </div>
               </div>
 

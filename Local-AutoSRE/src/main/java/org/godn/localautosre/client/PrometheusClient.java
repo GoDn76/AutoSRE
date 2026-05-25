@@ -2,6 +2,7 @@ package org.godn.localautosre.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -21,7 +22,9 @@ import java.util.Map;
 @Service
 public class PrometheusClient {
 
-    private static final String PROMETHEUS_BASE = "http://localhost:9090/api/v1/query";
+    @Value("${prometheus.url:http://localhost:9090}")
+    private String prometheusUrl;
+
     private final HttpClient http;
     private final ObjectMapper mapper;
 
@@ -31,6 +34,14 @@ public class PrometheusClient {
                 .connectTimeout(Duration.ofSeconds(3))
                 .build();
         this.mapper = new ObjectMapper();
+    }
+
+    private String getPrometheusBase() {
+        String base = prometheusUrl != null ? prometheusUrl.trim() : "http://localhost:9090";
+        if (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base + "/api/v1/query";
     }
 
     /**
@@ -63,7 +74,7 @@ public class PrometheusClient {
         try {
             String encoded = URLEncoder.encode(promql, StandardCharsets.UTF_8);
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(PROMETHEUS_BASE + "?query=" + encoded))
+                    .uri(URI.create(getPrometheusBase() + "?query=" + encoded))
                     .GET()
                     .timeout(Duration.ofSeconds(3))
                     .build();
@@ -159,7 +170,7 @@ public class PrometheusClient {
             // Query all up{} targets to discover active instances
             String encoded = URLEncoder.encode("up", StandardCharsets.UTF_8);
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(PROMETHEUS_BASE + "?query=" + encoded))
+                    .uri(URI.create(getPrometheusBase() + "?query=" + encoded))
                     .GET().timeout(Duration.ofSeconds(3)).build();
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
             if (resp.statusCode() != 200) return result;
